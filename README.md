@@ -53,6 +53,7 @@ The default headline assigns 40% to building, 25% to iteration, 15% to diagnosis
 
 - [Exact questions](docs/QUESTIONS.md) and [coverage matrix](docs/COVERAGE.md)
 - [CLI, budgets, isolation and reweighting](docs/RUNNING.md)
+- [Paired model comparisons and market sensitivity](docs/RUNNING.md#check-whether-a-lead-depends-on-the-question-mix)
 - [Integrity checks, capture procedure and known limitations](docs/INTEGRITY.md)
 - [Scoring and methodology](docs/METHODOLOGY.md)
 - [Code license](LICENSE). Market data and the private native replay modules have separate terms. No public redistribution rights are granted by this repository.

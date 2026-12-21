@@ -85,3 +85,15 @@ python3 -B -m defiance_quant_bench.cli compare runs/pilot-a runs/pilot-b --out c
 Grade re-executes tool receipts and evaluates the locked strategies without returning test evidence to the contestant. Preserve `manifest.json`, `calls/` for API trials, `traces/`, `parsing/`, `verdicts.json`, `scorecard.json` and `report.md`. Raw model answers may contain sensitive text. Do not commit them.
 
 `rescore` and `compare` also accept `--skill-weights weights.json`, a five-key object such as `{"build":40,"iteration":25,"diagnosis":15,"parsing":12,"grounding":8}`. Weights must sum to 100. Rescoring writes separate weight-specific outputs. Comparison requires distinct run IDs with identical questions, data, budget and runtime. Raw scores under alternate weights are sensitivity analyses. Declare the primary weights before the trial.
+
+## Check whether a lead depends on the question mix
+
+Name the reference run before looking at scores. First grade both complete API runs. Then run the comparison from the same operator checkout.
+
+```sh
+python3 scripts/paired_comparison.py runs/reference runs/challenger --out paired.json
+```
+
+The output gives the challenger minus reference in score points, per-skill wins, ties and losses, a question-resampling range and the difference after omitting each market. It retains the grading, panel, runtime and run identifiers, provider-reported models and accounted cost. Both runs must use the same panel, grading version, environment and temperature. Use the primary weights. The report excludes subsets, mixed interfaces and missing provider identities.
+
+See [the sampling rules](METHODOLOGY.md#paired-comparisons). Keep runs separate for different models, effort levels and repetitions. A repeated trial should use a new run ID. Do not select the highest-scoring repetition.

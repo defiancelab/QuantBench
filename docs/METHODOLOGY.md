@@ -52,6 +52,14 @@ The [objective definitions](../defiance_quant_bench/objectives.py) bind the prof
 
 For continuous terms, the grade is `50 × (1 + tanh(signed margin / fixed scale))` before weighting. A zero margin gives 50 points on that term. Turnover and exposure, closed-trade participation or filled notional constrain the credit for inactivity. Insolvency or an unliquidated mandatory exit earns zero performance credit. Native maker inventory is marked at the terminal quote. A position mark is distinct from a completed exit.
 
+## Paired comparisons
+
+The [paired comparison](../scripts/paired_comparison.py) uses the default score and a reference designated in advance. Within each skill, subtract the reference's score from the challenger's for every matched question. Resample these differences 10,000 times with replacement at the original sample sizes, using seed 20261220. A conversation is one research family. A block of ten parsing prompts shares one model response, so draw entire equal-sized batches. Preserve the five skill weights in every draw. Report the 2.5th and 97.5th percentiles with inclusive linear interpolation.
+
+The range measures sensitivity to the questions in this panel. Correlated market windows, small skill groups and model randomness preclude treating it as evidence of a population ranking. Repeated runs and newly collected data are separate checks.
+
+The market check drops each market in turn from both research and parsing and recomputes the difference using the remaining cases within each skill. If a skill disappears the difference is undefined. In particular, 77 of 100 parsing items concern crypto perps. Report whether a lead survives their exclusion. The original score and weight schedule stay fixed.
+
 ## What a result cannot prove
 
 History is retrospective. The same data and control programs have been used for development. They cannot establish future profitability or a contamination-free public leaderboard. A real ranking needs a newly frozen prospective panel with access separated from contestants. Use repeated independent runs and report dispersion before drawing conclusions about small differences. Treat the family as the sampling unit, preserve related turns and disclose shared market windows, low sample counts, model versions, spend and prompts. The text checks include lexical rules and do not establish that every sentence is true. Review borderline false positives and false negatives against the raw record before revising any rubric for the next edition.
