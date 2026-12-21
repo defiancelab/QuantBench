@@ -347,7 +347,26 @@ class TestDefianceQuantBench(unittest.TestCase):
         self,
     ) -> None:
         full = os.environ.get("DQB_PORTABLE_CI") != "1"
-        res = run_demo(snapshot_dir=SNAPSHOT_DIR, include_local_prod=full)
+        strict = os.environ.get("DQB_STRICT_CONTROLS") == "1"
+        res = run_demo(
+            snapshot_dir=SNAPSHOT_DIR, include_local_prod=full, reexecute=strict
+        )
+        if strict:
+            self.assertEqual(
+                sum(
+                    x["decisions"]
+                    for v in res["gold_verdicts"]
+                    for x in v["lock_stream_audits"]
+                ),
+                36818,
+            )
+        self.assertEqual(
+            res["gold_scorecard"]["n_objectives_executed"], 39 if full else 38
+        )
+        self.assertEqual(
+            res["gold_scorecard"]["style_weighted_research"] is not None, full
+        )
+        self.assertEqual(sum(v["tool_errors"] for v in res["gold_verdicts"]), 0)
         self.assertEqual(res["gold_scorecard"]["complete_panel"], full)
         self.assertEqual(res["gold_scorecard"]["n_parsing_cases"], 100)
         self.assertEqual(

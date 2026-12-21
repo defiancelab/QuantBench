@@ -10,7 +10,7 @@ python3 scripts/edition.py verify
 python3 scripts/question_index.py --check
 python3 scripts/audit_inputs.py --portable
 python3 -B -m defiance_quant_bench.cli preflight --preset pm-books
-DQB_PORTABLE_CI=1 python3 -B -m unittest discover -s tests -v
+DQB_PORTABLE_CI=1 DQB_STRICT_CONTROLS=1 python3 -B -m unittest discover -s tests -v
 ```
 
 The portable verification above requires Docker and the numerical packages. The optional Studio parity check also needs a separate app checkout. CI runs a basic interface job without data, then a portable job that must verify the archive first. When the engine modules are available, run the full checks below without `DQB_PORTABLE_CI`.

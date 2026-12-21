@@ -34,6 +34,7 @@ jobs:
     timeout-minutes: 35
     env:
       DQB_PORTABLE_CI: "1"
+      DQB_STRICT_CONTROLS: "1"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,7 +52,7 @@ jobs:
           python3 scripts/edition.py verify
       - name: Build the isolated Python worker
         run: |
-          python3 -m pip install --require-hashes --only-binary=:all: --no-deps -r sandbox/requirements.lock
+          python3 -m pip install --require-hashes --only-binary=:all: --no-deps -r requirements-operator.lock
           docker build -t defiance-quant-bench-python:local-v2 sandbox
       - name: Check the research clocks and coverage
         run: python3 scripts/audit_inputs.py --portable

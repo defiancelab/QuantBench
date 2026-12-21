@@ -23,7 +23,7 @@ gh repo clone defiancelab/quant-bench
 cd quant-bench
 python3 -m venv .venv
 . .venv/bin/activate
-python3 -m pip install --no-deps --require-hashes --only-binary=:all: -r sandbox/requirements.lock
+python3 -m pip install --no-deps --require-hashes --only-binary=:all: -r requirements-operator.lock
 python3 scripts/edition.py fetch
 python3 scripts/edition.py verify
 docker build -t defiance-quant-bench-python:local-v2 sandbox
@@ -33,7 +33,6 @@ python3 -B -m defiance_quant_bench.cli preflight --preset portable
 Portable runs cover 69 research families and all 100 parsing items. They receive a subset score. Full evaluation also needs the two pinned native Lighter replay modules. The separate download requires read access to `defiancelab/dee`. This benchmark never calls Dee to plan, repair or judge a submission.
 
 ```sh
-python3 -m pip install 'pyarrow==21.0.0'
 python3 scripts/edition.py engines
 python3 scripts/audit_inputs.py
 python3 -B -m defiance_quant_bench.cli demo --strict
