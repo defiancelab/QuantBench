@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "defiance-quant-bench"
+name = "quant-bench"
 version = "0.1.0"
-description = "Reproducible multi-market benchmark for quantitative research agents."
+description = "Reproducible multi-market benchmark for quantitative research models."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.9"
@@ -13,14 +13,16 @@ dependencies = []
 
 [project.optional-dependencies]
 parquet = ["pyarrow>=14.0"]
+local = ["pyarrow>=14", "numpy>=1.26", "pandas>=2.2,<3.1"]
 dev = ["pytest>=8.0"]
 
 [project.scripts]
+quant-bench = "defiance_quant_bench.cli:main"
 defiance-quant-bench = "defiance_quant_bench.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["defiance_quant_bench*", "cases*"]
 
 [tool.setuptools.package-data]
-defiance_quant_bench = ["resources/example/*"]
+defiance_quant_bench = ["resources/example/*", "resources/*.json"]
 "cases.blind" = ["questions/*.json", "raw_tables/*"]

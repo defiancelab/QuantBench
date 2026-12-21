@@ -1,84 +1,76 @@
 # Defiance Quant Bench
 
-Defiance Quant Bench evaluates foundation models on real quantitative research and trading systems work across prediction markets, crypto perpetuals, spot crypto, stock perpetuals, cash equities, forex, commodities, multi-asset portfolios, and liquidity pools.
+The benchmark for quantitative research models. Evaluate foundation models on strategy design, fill forensics, parameter tuning, and prompt parsing across crypto perps, stock perps, 20-year US equities, forex, commodities, prediction markets, multi-asset books, and liquidity pools.
 
-Prompts sound like real traders (short, vague, ambitious, or pushing bad edits). Models never get raw data stuffed into prompts; just like Dee in production, they run scripts inside an isolated read-only Python sandbox (`run_python` + `load_table`, `run_custom_strategy`, `run_ladder`, `run_backtest`) over 84 real market series (292,742 rows including 20-year daily US stocks/ETFs, 10-year G6 forex, 180-day hourly crypto/stock/FX/commodity perps, Binance spot CVD, and trade tapes), local Lighter L2 book and tick Parquet shards (2.2 GB), and 54 raw row-level operational, market-making, HFT, LP, and alt-data CSV logs. Strategies are verified against automated lookahead prefix checks, 2x cost stress, 10 to 12 turn Dee memory retention, and sealed unseen forward windows (30d on perps and full unseen 2026 calendar year on 20-year equities and 10-year forex).
+| Track | Scope | Files | Guide |
+| --- | --- | --- | --- |
+| **Research** | 70 multi-turn problems across 9 markets | `cases/blind/questions/` | [docs/QUESTIONS.md](docs/QUESTIONS.md) |
+| **Parsing** | 100 hard trader prompts in 10 batches of 10 | `cases/blind/questions/parsing.json` | [docs/COVERAGE.md](docs/COVERAGE.md) |
+| **Runners** | API (Orbio, OpenRouter, OpenAI, Anthropic), Codex, Antigravity | `defiance_quant_bench/` | [docs/RUNNING.md](docs/RUNNING.md) |
+| **Grader** | 10 binary checks, anti-lookahead, unseen forward windows | `private_grader/` | [docs/METHODOLOGY.md](docs/METHODOLOGY.md) |
 
-## Status
+## Verify offline
 
-Edition 1 local development build (70 research cases + 100 hard parsing questions delivered in 10 batches of 10). No paid model runs have been executed and no leaderboard results are published yet.
+Run the full unit test suite, anti-leakage checks, and offline gold versus broken controls at zero API cost.
 
-## Runtime vs grader isolation
-
-Runtime inputs and grading secrets live in separate top-level directories with automated AST and anti-leakage tests enforced in CI:
-
-| Directory | Visible to contestant at runtime | Contents |
-|---|---|---|
-| `defiance_quant_bench/` | Yes (runtime engine) | Neutral agent loop, Python research sandbox, causal-prefix anti-lookahead engine, clock guards, snapshot and local production providers, offline grader helpers |
-| `cases/blind/questions/` | Yes (blind prompts by category) | 9 market category JSON files (70 research cases) plus `parsing.json` (10 batches of 10 = 100 hard parsing questions). Single natural trader prompt per turn, zero answer keys, zero table-name hints |
-| `cases/blind/raw_tables/` | Yes (raw row-level logs) | 58 raw operational, per-fill, MM, HFT, LP, and alt-data CSV logs plus raw code files; models inspect them inside the Python sandbox via `load_table(name)` strictly clamped to `t_ms <= as_of` |
-| `private_grader/` | Never (offline grader only) | Rubrics, expected metrics, `read_only` turn labels, misleading-feedback flags, sealed 30-day `unseen_window` slices, gold references, and broken negative controls |
-
-`defiance_quant_bench.runner` and `defiance_quant_bench.sandbox` accept only `BlindCase` and `BlindParsingCase` objects and never import `private_grader`.
-
-## Quickstart
-
-```bash
-# Verify the committed S&P 500 example snapshot
-python3 -B -m defiance_quant_bench.cli verify defiance_quant_bench/resources/example
-
-# Verify the frozen 180-day multi-market snapshot (51 series, 144,215 rows)
-python3 -B -m defiance_quant_bench.cli verify snapshots/ed1_big
-
-# Inspect the 50-case coverage matrix
-python3 -B -m defiance_quant_bench.cli coverage
-
-# Run all offline unit tests, anti-leakage guards, causal prefix trap, and 50+40 gold/broken checks
+```sh
 python3 -B -m unittest discover -s tests -v
+python3 -B -m defiance_quant_bench.cli verify defiance_quant_bench/resources/example
+python3 -B -m defiance_quant_bench.cli coverage
+```
 
-# Run the full 50+40 offline demo ($0 API cost)
+With the local frozen snapshot (`snapshots/ed1_big`, 84 real market series and 292,742 rows) present, run the full 70 research plus 100 batched parsing offline demo.
+
+```sh
 python3 -B -m defiance_quant_bench.cli demo --snapshot snapshots/ed1_big
 ```
 
-## Scoring weights
+## Run a model
 
-All raw binary verdicts per family are saved separately so scores can be reweighted offline without paying to rerun any model.
+Models never see raw market data inside prompts. They run read-only Python scripts in a point-in-time sandbox over real OHLCV, funding, 20-year daily stocks, 10-year G6 forex, Lighter L2 Parquet orderbooks, and 58 raw operational and per-fill CSV logs.
 
-### Five skills (100% total)
+```sh
+# Dry-run preview for the balanced 20-case + 20-parsing pilot ($0 cost)
+python3 -B -m defiance_quant_bench.cli run \
+  --provider orbio \
+  --model anthropic/claude-opus-4-5 \
+  --effort high \
+  --preset pilot20
 
-| Skill | Weight | Cases | What it grades |
-|---|---:|---:|---|
-| Strategy building (`build`) | 40% | 42 | Designing and coding causal, fee-realistic strategies from scratch on raw market, flow, 20-year equity, FX, MM, HFT, and LP data with 2x cost stress and sealed unseen OOS |
-| Optimization and feedback (`iteration`) | 25% | 15 | Strategy tuning, keep-baseline and anti-overfit discipline, surgical user edits, bad-advice pushback, and 10 to 12 turn Dee memory retention |
-| Diagnosis and forensics (`diagnosis`) | 15% | 9 | Root-cause audits on raw IOC clocks, LVR toxic days, lead-lag cutoffs, lookahead bugs, and carry drag without mutating drafts |
-| Parsing (`parsing`, isolated, no tools) | 12% | 100 (10x10) | Exact action, units, boundaries, boolean gates, refusal discipline, and multilingual parity across 100 hard failure prompts in 10 batches of 10 |
-| Data and tool grounding (`grounding`) | 8% | 4 | Source identity, venue coverage, two-account and restart inventory reconciliation, and Meteora DLMM gap accounting |
+# Execute live calls with a hard spend cap and automatic offline grading
+python3 -B -m defiance_quant_bench.cli run \
+  --provider orbio \
+  --model anthropic/claude-opus-4-5 \
+  --effort high \
+  --preset pilot20 \
+  --max-cost-usd 25 \
+  --live \
+  --auto-grade
+```
 
-### Eight primary strategy styles (100% total)
+Codex and Antigravity run the exact same sandbox through the blind session CLI described in [skills/run-quant-bench/SKILL.md](skills/run-quant-bench/SKILL.md).
 
-| Strategy style | Weight | Cases |
-|---|---:|---:|
-| CVD, OI, and multi-factor signals | 15% | 9 |
-| HFT and execution latency | 15% | 9 |
-| Market making | 15% | 9 |
-| Arbitrage, hedging, and relative value | 14% | 12 |
-| Event-driven and alternative data | 11% | 4 |
-| Portfolio construction | 10% | 10 |
-| Statistical learning and forecasting | 10% | 7 |
-| Simple technical analysis | 10% | 10 |
+## Grade and compare
 
-Independent breakdowns are also reported across all nine market categories (prediction markets, crypto perps, spot crypto, stock perps, cash equities, forex, commodities, multi-asset, and liquidity pools), keeping cash and derivative instruments separate and showing empty cells explicitly.
+Every backend saves identical traces under `runs/<run_id>/`. Grade or rescore offline anytime without re-running models.
 
-## Documentation
+```sh
+python3 -B -m defiance_quant_bench.cli grade runs/<run_id>
+python3 -B -m defiance_quant_bench.cli compare runs/<run_a> runs/<run_b> --out runs/leaderboard.md
+```
 
+## Scoring
+
+Five skills total 100% (`build` 40%, `iteration` 25%, `diagnosis` 15%, `parsing` 12%, `grounding` 8%). Eight strategy styles total 100% (`cvd_oi_multifactor` 15%, `hft_latency` 15%, `market_making` 15%, `arb_hedge_rv` 14%, `event_alt` 11%, `portfolio` 10%, `stat_ml` 10%, `simple_ta` 10%). Raw verdicts are saved separately so runs can be reweighted offline.
+
+## Docs
+
+- [Questions list](docs/QUESTIONS.md)
 - [Running via API, Codex, and Antigravity](docs/RUNNING.md)
-- [Blind runner entry-point skill](skills/run-quant-bench/SKILL.md)
-- [All 50 research + 40 parsing questions](docs/QUESTIONS.md)
-- [Questions by category](cases/blind/README.md)
-- [Private grader isolation contract](private_grader/README.md)
-- [Methodology and protocol](docs/METHODOLOGY.md)
+- [Blind agent entry skill](skills/run-quant-bench/SKILL.md)
+- [Methodology and grading rules](docs/METHODOLOGY.md)
 - [Coverage matrix](docs/COVERAGE.md)
+- [Blind runtime files](cases/blind/README.md)
+- [Private grader isolation](private_grader/README.md)
 
-## License
-
-MIT. See [LICENSE](LICENSE).
+MIT License. See [LICENSE](LICENSE).

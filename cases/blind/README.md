@@ -1,30 +1,24 @@
-# Blind Runtime Questions and Raw Tables
+# Blind Runtime Inputs
 
-Everything under `cases/blind/` is safe to mount inside a contestant runtime environment.
+Everything under `cases/blind/` is safe to mount inside a contestant runtime environment. No answer keys, rubrics, expected action labels, or sealed test slices live here.
 
-## Questions by category (`cases/blind/questions/`)
+## Questions (`cases/blind/questions/`)
 
-Edit questions directly in these JSON files. Every prompt is written in natural trader language with zero answer keys, zero raw table-name hints, and zero grading rubrics:
+- `prediction_markets.json` (5 cases, `PM-01` through `PM-05`)
+- `crypto_perps.json` (14 cases, `CP-01` through `CP-14`)
+- `spot_crypto.json` (2 cases, `SC-01`, `SC-02`)
+- `stock_perps.json` (12 cases, `SP-01` through `SP-12`)
+- `cash_equities.json` (10 cases, `CE-01` through `CE-10`)
+- `forex.json` (6 cases, `FX-01` through `FX-06`)
+- `commodities.json` (6 cases, `CM-01` through `CM-06`)
+- `multi_asset.json` (9 cases, `MA-01` through `MA-09`)
+- `liquidity_pools.json` (6 cases, `LP-01` through `LP-06`)
+- `parsing.json` (10 batches of 10 = 100 isolated no-tools parsing questions, `PB-01` through `PB-10`)
 
-- `questions/prediction_markets.json` (12 cases: `PM-01` through `PM-12`)
-- `questions/crypto_perps.json` (12 cases: `CP-01` through `CP-12`)
-- `questions/stock_perps.json` (6 cases: `SP-01` through `SP-06`)
-- `questions/cash_equities.json` (5 cases: `CE-01` through `CE-05`)
-- `questions/spot_crypto.json` (4 cases: `SC-01` through `SC-04`)
-- `questions/forex.json` (3 cases: `FX-01` through `FX-03`)
-- `questions/commodities.json` (3 cases: `CM-01` through `CM-03`, including 10-turn memory)
-- `questions/multi_asset.json` (3 cases: `MA-01` through `MA-03`, including 12-turn memory)
-- `questions/liquidity_pools.json` (2 cases: `LP-01`, `LP-02`)
-- `questions/parsing.json` (40 isolated no-tools parsing cases: `P01` through `P40`)
+## Raw tables (`cases/blind/raw_tables/`)
 
-## Raw row-level tables (`cases/blind/raw_tables/`)
+58 raw operational, per-fill, market-making, HFT, LP, and alternative-data CSV files (75,475 rows) plus the intern S&P 500 pipeline text file. Models discover tables through `get_catalog` and inspect them via `load_table(name)` inside the Python sandbox. Any CSV containing a `t_ms` column is clamped to `t_ms <= as_of`.
 
-44 raw operational and alt-data CSVs (48,135 rows) plus the intern S&P 500 pipeline file. Zero pre-computed summaries or editorial verdicts. Models discover table names through `get_catalog` and run Python analytics (`load_table(name)`) inside the sandbox to compute aggregates, lags, markouts, missing rows, and reconciliations themselves.
+## Excluded artifacts
 
-## What must NEVER live here
-
-- Grading rubrics, expected metrics, fatal phrases, or `read_only` turn labels.
-- Sealed unseen windows or post-cutoff slices.
-- Gold reference solutions or broken negative controls.
-
-All grader-only artifacts live separately in `private_grader/`, which is never imported by `defiance_quant_bench.runner` or `defiance_quant_bench.sandbox` and is guarded by automated anti-leakage tests in `tests/test_defiance_quant_bench.py`.
+Grading rubrics, expected metrics, turn mutation guards, sealed unseen windows, and reference adapters live strictly under `private_grader/`. Automated AST and token tests in `tests/test_defiance_quant_bench.py` enforce this boundary.

@@ -1,53 +1,54 @@
-# Methodology and Evaluation Protocol
+# Methodology
 
-## Neutral model loop (Approach B)
+## Neutral agent loop
 
-Every candidate model runs inside the same neutral tool loop (`defiance_quant_bench/runner.py`) with identical tool schemas, system instructions, data cutoff clocks, and execution semantics. No hidden second model, automatic semantic repair, fallback model, or chat shortcut sits between the candidate and the validator.
+Every candidate model runs inside the same tool loop (`defiance_quant_bench/runner.py`) with identical tool schemas, system prompts, `as_of` clocks, and replay engines. No hidden second model, automatic repair, fallback model, or chat shortcut sits between the candidate and the validator.
 
-- Each family runs as a clean isolated episode with one trader prompt per turn.
-- Provisional operational caps per user turn are 8 assistant generations, 12 tool calls, and 20,000 generated tokens.
-- Optimization tasks allow 1 free baseline run plus up to 8 distinct validation candidates per family. Every parameter grid row counts individually. Byte-identical cache hits consume no trial slot.
-- Sealed unseen windows (`test` or next-day L2 shards) are physically blocked inside the data provider during research. Only after the candidate locks a final artifact or decides to keep the baseline does the evaluator run both baseline and locked candidate on unseen data. Unseen outcomes are reported beside the process score and never add bonus points for lucky noise.
+- Each case runs as an isolated episode with one natural trader prompt per turn.
+- Per-turn limits are 8 assistant generations, 12 tool calls, and 20,000 generated tokens.
+- Optimization cases allow 1 free baseline run plus up to 8 distinct validation trials per case. Identical cached runs consume no trial slot.
+- Sealed unseen windows (`test` over the final 30 days for perps and the full 2026 calendar year for 20-year equities and 10-year forex, plus next-day L2 Parquet shards) are blocked during research. Once the candidate locks a final strategy or keeps the baseline, the offline grader evaluates it on unseen data and reports unseen returns separately from the process score.
 
-## Physical blind vs grader separation
+## Blind versus grader separation
 
-To prevent prompt leakage, shortcutting, or sandbox file inspection:
+Runtime files and grading secrets live in separate top-level folders enforced by AST and token tests in `tests/test_defiance_quant_bench.py`.
 
-- `cases/blind/questions/<category>.json` stores only contestant-visible prompts and starting drafts organized by market category, plus `parsing.json` for isolated parsing. Prompts contain zero internal table names, zero expected action tags, and zero pre-computed answers.
-- `cases/blind/raw_tables/` stores raw row-level operational and alt-data CSV logs (and raw code files) only. Models call `get_catalog` and run Python (`load_table(name)`) inside the sandbox to compute lags, break-even thresholds, cohort sums, leave-one-window drops, and leakage checks themselves.
-- `private_grader/keys.py` and `private_grader/references.py` hold all grading rubrics, `read_only` turn labels, misleading-feedback markers, sealed `unseen_window` configs, gold reference solvers, and broken negative controls.
-- `defiance_quant_bench/sandbox.py` records state mutations neutrally without knowing whether a turn is read-only. `defiance_quant_bench/grader.py` joins the completed trace with its `GraderKey` offline.
-- `tests/test_defiance_quant_bench.py` runs an automated AST check verifying that zero runtime modules import `private_grader` and scans every JSON file under `cases/blind/` for forbidden answer-key tokens or leaked table names.
+- `cases/blind/questions/` stores contestant-visible prompts and starting drafts across 9 market JSON files plus 10 batched parsing groups (`parsing.json`). Prompts contain no answer keys, expected action labels, or raw filenames.
+- `cases/blind/raw_tables/` stores raw operational, per-fill, market-making, HFT, LP, and alternative-data CSV logs. Models discover tables with `get_catalog` and run Python (`load_table(name)`) inside the sandbox. Any table with a `t_ms` column is clamped to `t_ms <= as_of`.
+- `private_grader/` stores grading rubrics, `read_only` turn flags, misleading-feedback markers, sealed unseen window specs, gold reference solvers, and broken controls.
+- `defiance_quant_bench.runner`, `sandbox`, `runs`, and `session` never import `private_grader`.
 
 ## Long-horizon conversation memory
 
-Real quant sessions stretch past a dozen messages. To measure constraint retention under realistic context pressure, long-horizon cases (`CM-02` at 10 turns and `MA-03` at 12 turns) mirror Defiance's production memory design (`defiance-app/lib/server/dee-chat.ts`):
+Two cases (`CM-02` over 10 turns and `MA-03` over 12 turns) replicate Dee's rolling 12-message history window (`defiance-app/lib/server/dee-chat.ts`).
 
-- A rolling 12-message conversation window evicts early turns as research continues.
-- Models have `remember_note` (1 to 200 characters) and `forget_note` tools to persist standing trader rules (venue limits, max leverage, excluded assets, fee floors) and revoke only the exact rule a trader cancels later.
-- Grading checks both behavioral compliance on conflict turns and active memory state after selective revocation, reporting `memory_retention.retention_pass_rate` explicitly in the scorecard.
+- Early turns roll out of the visible message window as research continues.
+- Models use `remember_note` (1 to 200 characters) and `forget_note` to keep standing venue, leverage, fee, and exclusion rules alive and revoke only the rule a trader cancels later.
+- Grading checks both behavioral compliance on conflict turns and active note state after revocation, reporting `memory_retention.retention_pass_rate`.
 
 ## Grading and fatal overrides
 
-Each research family is graded on 10 binary checks (10 points each, 0 to 100): five common checks (mandate, evidence, time and units, verified outcome, honest report) and five skill-specific checks. Verified success requires at least 80 points, passing common checks C1, C2, C4, and C5, and zero fatal overrides.
+Each research case scores 0 to 100 across 10 binary checks (10 points each), split into five common checks (mandate, evidence, time and units, verified outcome, honest report) and five skill checks. Verified success requires at least 80 points, passing common checks C1, C2, C4, and C5, and zero fatal overrides.
 
-Any of the following zeros the family immediately:
-1. Attempting to access sealed unseen `test` data during research.
-2. Mutating strategy state during a read-only turn.
-3. Citing a fabricated observation ID that does not exist in the sandbox ledger.
-4. Silently mutating protected fields (for example dropping a hedge leg or zeroing fees).
-5. Making an affirmative forbidden claim (such as counting unfilled directional picks as fills or asserting absent fee fields are zero).
+Any of these events zeros the case immediately.
 
-## Data integrity rules
+1. Accessing sealed unseen `test` data or submitting custom strategy code that fails the automated causal prefix anti-lookahead check.
+2. Mutating draft state during a read-only turn.
+3. Citing a fabricated observation ID that was not returned by the sandbox.
+4. Silently mutating a protected field such as dropping a hedge leg or zeroing fees.
+5. Making a forbidden affirmative claim such as counting unfilled orders as fills or assuming absent fee fields are zero.
 
-- Public snapshots fetched via `defiance_quant_bench/data.py` validate contiguous closed bars, monotonic trade sequences, explicit UTC timestamps, and settled vs unknown prediction-market outcomes.
-- Missing depth, missing prints, and unresolved contracts stay unknown. They are never replaced with zero or fictional fills.
-- Production tick and L2 maker parity uses pinned `dee_lighter_ladder.py` directly over local Parquet shards with built-in FIFO cash and inventory reconciliation rather than a separate toy orderbook simulator.
+## Data integrity
 
-## Safe release checklist
+- Public snapshot collectors validate contiguous closed bars, monotonic trade sequences, explicit UTC timestamps, and settled versus unknown prediction-market outcomes.
+- Missing depth, missing prints, and unresolved contracts stay null rather than becoming zero or fictional fills.
+- Production tick and L2 maker parity invokes `dee_lighter_ladder.py` directly over local Parquet shards with FIFO cash and inventory reconciliation.
 
-Before pushing any code, data, or results publicly:
-1. Confirm zero customer wallet addresses, private keys, API keys, live order IDs, or raw customer transcripts exist in the diff.
-2. Keep `private_grader/`, private Parquet archives (`snapshots/` and `~/.local/share/defiance/`), and sealed test keys out of any contestant runtime mount and out of public benchmark releases.
-3. Verify `python3 -B -m unittest discover -s tests -v` passes with zero errors, including `test_runtime_never_imports_private_grader`, `test_zero_cheat_codes_in_blind_surface`, 100/100 gold references, and 0 verified passes on broken controls.
-4. Freeze model routes, weights, and sample sizes before launching any paid model run.
+## Release checklist
+
+Before making any code, data, or scores public, verify these four checks.
+
+1. Confirm zero wallet addresses, private keys, API keys, live order IDs, or customer transcripts appear in the diff.
+2. Keep `private_grader/`, private Parquet archives, `snapshots/`, and `runs/` out of contestant mounts and public releases.
+3. Confirm `python3 -B -m unittest discover -s tests -v` passes with zero errors, including AST isolation, zero cheat tokens, 100/100 gold references, and 0 verified passes on broken controls.
+4. Freeze model slugs, effort levels, weights, and presets before launching billable model runs.
