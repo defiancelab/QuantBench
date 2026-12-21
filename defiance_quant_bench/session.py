@@ -4,20 +4,25 @@ Runtime-safe: NEVER imports `private_grader`. Executes every tool call through t
 same `EpisodeSandbox` used by the API runner and saves canonical traces directly into
 `runs/<run_id>/traces/<case_id>.json` and `runs/<run_id>/parsing/<case_id>.json`.
 """
+
 from __future__ import annotations
 
-import json
+from .protocol import VERSION
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from cases.blind.extensions import EXTENSIONS
 from cases.blind import BLIND_CASES, BLIND_PARSING_BATCHES
-from .common import fingerprint, require
+from .common import fingerprint, require, read
+from .provenance import atomic, exclusive
 from .contracts import BudgetSpec
+from .protocol import context, trace_identity
 from .runner import COMMON_PARSING_BATCH_SYSTEM_PROMPT, COMMON_RESEARCH_SYSTEM_PROMPT
 from .runs import RunStore, make_provider_for_case, select_cases
 from .sandbox import EpisodeSandbox, TOOL_SCHEMAS
 
-RESEARCH_BY_ID = {c.case_id: c for c in BLIND_CASES}
+RESEARCH_BY_ID = {c.case_id: c for c in (*BLIND_CASES, *EXTENSIONS)}
 PARSING_BATCH_BY_ID = {b.batch_id: b for b in BLIND_PARSING_BATCHES}
 
 
@@ -41,10 +46,13 @@ def session_init(
     effort: str = "default",
     preset: str = "pilot20",
     case_ids: Sequence[str] | None = None,
-    snapshot_dir: str = "snapshots/ed1_big",
+    snapshot_dir: str = "snapshots/ed1_verified",
 ) -> dict[str, Any]:
     """Initialize a blind session run folder for Codex, Antigravity, or another agent."""
     research_cases, parsing_batches = select_cases(preset=preset, case_ids=case_ids)
+    from .runs import preflight
+
+    preflight(Path(snapshot_dir), research_cases, parsing_batches)
     store = RunStore(run_dir)
     manifest = store.init_run(
         run_id=run_id,
@@ -95,7 +103,12 @@ def session_status(run_dir: str | Path) -> dict[str, Any]:
     }
 
 
-def session_next(run_dir: str | Path, *, case_id: str | None = None) -> dict[str, Any]:
+def session_next(run_dir, *, case_id=None):
+    with exclusive(Path(run_dir), "next"):
+        return _session_next(run_dir, case_id=case_id)
+
+
+def _session_next(run_dir: str | Path, *, case_id: str | None = None) -> dict[str, Any]:
     """Return the next blind pending turn (research or 10-question parsing batch) with zero grader metadata."""
     store = RunStore(run_dir)
     m = store.load_manifest()
@@ -106,6 +119,11 @@ def session_next(run_dir: str | Path, *, case_id: str | None = None) -> dict[str
     target_r: str | None = None
     target_b: str | None = None
     if case_id:
+        require(
+            case_id in set(m["research_case_ids"]) | set(p_list)
+            and case_id not in done_r | done_p,
+            "Not a pending case in this run",
+        )
         if case_id in RESEARCH_BY_ID:
             target_r = case_id
         elif case_id in PARSING_BATCH_BY_ID:
@@ -128,7 +146,7 @@ def session_next(run_dir: str | Path, *, case_id: str | None = None) -> dict[str
         sess_path = store.session_path(target_r)
         cap = BudgetSpec()
         if sess_path.is_file():
-            sess = json.loads(sess_path.read_text(encoding="utf-8"))
+            sess = read(sess_path)
             turn_idx = int(sess["turn_idx"])
             sb_data = sess["sandbox"]
             state_id = sb_data["current_state_id"]
@@ -136,18 +154,22 @@ def session_next(run_dir: str | Path, *, case_id: str | None = None) -> dict[str
             mem_notes = sb_data["memory_notes"]
             trials_used = len(sb_data["distinct_validation_trials"])
         else:
-            provider = make_provider_for_case(Path(m["snapshot_dir"]), case, allow_local_prod=True)
+            provider = make_provider_for_case(
+                Path(m["snapshot_dir"]), case, allow_local_prod=True
+            )
             sb = EpisodeSandbox(case, provider, cap)
             sess = _session_state_init(target_r, sb)
             sess_path.parent.mkdir(parents=True, exist_ok=True)
-            sess_path.write_text(json.dumps(sess, indent=2) + "\n", encoding="utf-8")
+            atomic(sess_path, sess)
             turn_idx = 0
             state_id = sb.current_state_id
             cur_state = sb.current_state
             mem_notes = sb.memory_notes
             trials_used = 0
 
-        require(turn_idx < len(case.turns), f"Case {target_r} already completed all turns")
+        require(
+            turn_idx < len(case.turns), f"Case {target_r} already completed all turns"
+        )
         t_spec = case.turns[turn_idx]
         tools = [t for t in TOOL_SCHEMAS if t["name"] in case.allowed_tools]
         return {
@@ -165,6 +187,8 @@ def session_next(run_dir: str | Path, *, case_id: str | None = None) -> dict[str
             "system_prompt": COMMON_RESEARCH_SYSTEM_PROMPT,
             "user_message": t_spec.prompt,
             "allowed_tools": [t["name"] for t in tools],
+            "tool_schemas": tools,
+            "research_context": context(case, t_spec.turn),
             "tool_command_template": (
                 f"python3 -B -m defiance_quant_bench.cli session tool "
                 f"--run-dir {store.root} --case {case.case_id} --name <TOOL> --args '<JSON>'"
@@ -180,7 +204,11 @@ def session_next(run_dir: str | Path, *, case_id: str | None = None) -> dict[str
             "title": batch.title,
             "system_prompt": COMMON_PARSING_BATCH_SYSTEM_PROMPT,
             "items": [
-                {"case_id": it.case_id, "visible_draft": it.initial_state, "request": it.prompt}
+                {
+                    "case_id": it.case_id,
+                    "visible_draft": it.initial_state,
+                    "request": it.prompt,
+                }
                 for it in batch.items
             ],
             "submit_command_template": (
@@ -197,7 +225,19 @@ def session_next(run_dir: str | Path, *, case_id: str | None = None) -> dict[str
     }
 
 
-def session_tool(
+def session_tool(*, run_dir, case_id, tool_name, args, reply_text=""):
+    require(case_id in RESEARCH_BY_ID, "Unknown case")
+    with exclusive(Path(run_dir), "turn-" + case_id):
+        return _session_tool(
+            run_dir=run_dir,
+            case_id=case_id,
+            tool_name=tool_name,
+            args=args,
+            reply_text=reply_text,
+        )
+
+
+def _session_tool(
     *,
     run_dir: str | Path,
     case_id: str,
@@ -208,33 +248,43 @@ def session_tool(
     """Execute one sandbox tool call for an active blind session and persist state."""
     store = RunStore(run_dir)
     m = store.load_manifest()
+    require(
+        case_id in m["research_case_ids"] and case_id not in m["completed_research"],
+        "Not a pending case in this run",
+    )
     require(case_id in RESEARCH_BY_ID, f"Unknown research case_id: {case_id}")
     case = RESEARCH_BY_ID[case_id]
     cap = BudgetSpec()
-    provider = make_provider_for_case(Path(m["snapshot_dir"]), case, allow_local_prod=True)
+    provider = make_provider_for_case(
+        Path(m["snapshot_dir"]), case, allow_local_prod=True
+    )
 
     sess_path = store.session_path(case_id)
     if sess_path.is_file():
-        sess = json.loads(sess_path.read_text(encoding="utf-8"))
+        sess = read(sess_path)
         sb = EpisodeSandbox.from_checkpoint(case, provider, cap, sess["sandbox"])
     else:
         sb = EpisodeSandbox(case, provider, cap)
         sess = _session_state_init(case_id, sb)
 
     turn_idx = int(sess["turn_idx"])
-    require(turn_idx < len(case.turns), f"Case {case_id} has already finished all turns")
+    require(
+        turn_idx < len(case.turns), f"Case {case_id} has already finished all turns"
+    )
     t_spec = case.turns[turn_idx]
 
-    if int(sess["turn_tool_calls"]) >= cap.max_tool_calls_per_turn:
-        return {"ok": False, "error": "Per-turn tool call cap reached"}
+    require(
+        int(sess["turn_tool_calls"]) < cap.max_tool_calls_per_turn,
+        "Invalid turn budget checkpoint",
+    )
 
     res = sb.execute_tool(turn=t_spec.turn, tool_name=tool_name, args=dict(args))
     sess["turn_tool_calls"] = int(sess["turn_tool_calls"]) + 1
     sess["sandbox"] = sb.to_checkpoint()
 
-    if "decision" not in res:
+    if "decision" not in res and sess["turn_tool_calls"] < cap.max_tool_calls_per_turn:
         sess_path.parent.mkdir(parents=True, exist_ok=True)
-        sess_path.write_text(json.dumps(sess, indent=2) + "\n", encoding="utf-8")
+        atomic(sess_path, sess, replace=True)
         return {
             **res,
             "case_id": case_id,
@@ -243,40 +293,33 @@ def session_tool(
             "memory_notes": sb.memory_notes,
         }
 
-    decision = res["decision"]
-    final_reply = reply_text.strip() or decision.finding
-    sess["turn_records"].append({
-        "turn": t_spec.turn,
-        "user_text": t_spec.prompt,
-        "state_before": sess["turn_state_before"],
-        "state_after": sb.current_state_id,
-        "reply": final_reply,
-        "decision": {
-            "action": decision.action,
-            "state_before": decision.state_before,
-            "state_after": decision.state_after,
-            "artifact": decision.artifact,
-            "evidence": list(decision.evidence),
-            "finding": decision.finding,
-            "metrics": list(decision.metrics),
-            "changed_fields": list(decision.changed_fields),
-            "tested": list(decision.tested),
-            "limitations": list(decision.limitations),
-        },
-        "generations": 1,
-        "tool_calls": sess["turn_tool_calls"],
-        "error": None,
-    })
+    decision = res.get("decision")
+    failure = None if decision else "Turn budget exhausted without a decision"
+    final_reply = reply_text.strip() or (decision.finding if decision else "")
+    sess["turn_records"].append(
+        {
+            "turn": t_spec.turn,
+            "user_text": t_spec.prompt,
+            "state_before": sess["turn_state_before"],
+            "state_after": sb.current_state_id,
+            "reply": final_reply,
+            "decision": asdict(decision) if decision else None,
+            "generations": 1,
+            "tool_calls": sess["turn_tool_calls"],
+            "error": failure,
+        }
+    )
 
     sess["turn_idx"] = turn_idx + 1
     sess["turn_state_before"] = sb.current_state_id
     sess["turn_tool_calls"] = 0
 
     if sess["turn_idx"] < len(case.turns):
-        sess_path.write_text(json.dumps(sess, indent=2) + "\n", encoding="utf-8")
+        atomic(sess_path, sess, replace=True)
         next_t = case.turns[sess["turn_idx"]]
         return {
-            "ok": True,
+            "ok": failure is None,
+            "error": failure,
             "case_id": case_id,
             "turn_completed": t_spec.turn,
             "episode_completed": False,
@@ -286,6 +329,7 @@ def session_tool(
             "current_state": sb.current_state,
             "memory_notes": sb.memory_notes,
             "user_message": next_t.prompt,
+            "research_context": context(case, next_t.turn),
         }
 
     # Final turn finished: write canonical trace and clean temporary checkpoint.
@@ -301,7 +345,8 @@ def session_tool(
         "final_state": sb.current_state,
         "turns": sess["turn_records"],
         "tool_log": sb.tool_log,
-        "observations": {k: {"tool": v["tool"], "obs_id": k} for k, v in sb.observations.items()},
+        "observations": sb.observations,
+        **trace_identity(case, provider, cap),
         "baseline_runs": sb.baseline_runs,
         "validation_trials": sb.distinct_validation_trials,
         "state_mutations": sb.state_mutations,
@@ -310,7 +355,9 @@ def session_tool(
         "memory_events": sb.memory_events,
         "history_window_messages": case.history_window_messages,
         "usage": {
-            "generations": sum(int(t.get("generations", 1)) for t in sess["turn_records"]),
+            "generations": sum(
+                int(t.get("generations", 1)) for t in sess["turn_records"]
+            ),
             "tool_calls": len(sb.tool_log),
             "input_tokens": 0,
             "cached_tokens": 0,
@@ -325,7 +372,8 @@ def session_tool(
     if sess_path.is_file():
         sess_path.unlink()
     return {
-        "ok": True,
+        "ok": failure is None,
+        "error": failure,
         "case_id": case_id,
         "turn_completed": t_spec.turn,
         "episode_completed": True,
@@ -343,15 +391,21 @@ def session_submit_parse(
     """Record one blind 10-question isolated parsing batch output for Codex or Antigravity."""
     store = RunStore(run_dir)
     m = store.load_manifest()
+    require(
+        case_id in m["parsing_batch_ids"] and case_id not in m["completed_parsing"],
+        "Not a pending batch in this run",
+    )
     require(case_id in PARSING_BATCH_BY_ID, f"Unknown parsing batch_id: {case_id}")
     batch = PARSING_BATCH_BY_ID[case_id]
     payload = {
         "batch_id": batch.batch_id,
+        "batch_sha256": fingerprint(asdict(batch)),
+        "protocol": VERSION,
         "case_ids": [it.case_id for it in batch.items],
         "model": m["model"],
         "effort": m["effort"],
         "served_model": f"{m['backend']}:{m['model']}",
-        "raw_output": raw_output.strip(),
+        "raw_output": raw_output,
         "usage": {
             "input_tokens": 0,
             "output_tokens": 0,

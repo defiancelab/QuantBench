@@ -1,54 +1,57 @@
-# Methodology
+# Evaluation method
 
-## Neutral agent loop
+## What the score measures
 
-Every candidate model runs inside the same tool loop (`defiance_quant_bench/runner.py`) with identical tool schemas, system prompts, `as_of` clocks, and replay engines. No hidden second model, automatic repair, fallback model, or chat shortcut sits between the candidate and the validator.
+One research family contributes one score. A ten-turn conversation carries the same family weight as a single request in the same skill. The official denominator requires the exact 70-family research bank and all 100 parsing requests. A failed response stays in the denominator. An unfinished run stops grading. A completed subset has a panel-only score and no headline.
 
-- Each case runs as an isolated episode with one natural trader prompt per turn.
-- Per-turn limits are 8 assistant generations, 12 tool calls, and 20,000 generated tokens.
-- Optimization cases allow 1 free baseline run plus up to 8 distinct validation trials per case. Identical cached runs consume no trial slot.
-- Sealed unseen windows (`test` over the final 30 days for perps and the full 2026 calendar year for 20-year equities and 10-year forex, plus next-day L2 Parquet shards) are blocked during research. Once the candidate locks a final strategy or keeps the baseline, the offline grader evaluates it on unseen data and reports unseen returns separately from the process score.
+| Skill | Weight | Unit |
+| --- | ---: | --- |
+| Build a strategy | 40% | Mean of 42 families |
+| Iterate after feedback | 25% | Mean of 15 families |
+| Diagnose outcomes | 15% | Mean of 9 families |
+| Parse trader instructions | 12% | Mean of 100 individual decisions |
+| Ground the answer in available inputs | 8% | Mean of 4 families |
 
-## Blind versus grader separation
+The scorecard also reports equal-skill and earlier 20% parsing sensitivities, plus a research-only view using the [eight style weights](COVERAGE.md). On a subset, the panel score uses the represented skills and normalizes their weights. A selection with no positive weight cannot be compared. Use the same preset, question order, clocks, budget, runtime and grading version across models. Keep interactive agent results separate from controlled API trials.
 
-Runtime files and grading secrets live in separate top-level folders enforced by AST and token tests in `tests/test_defiance_quant_bench.py`.
+## What the model sees
 
-- `cases/blind/questions/` stores contestant-visible prompts and starting drafts across 9 market JSON files plus 10 batched parsing groups (`parsing.json`). Prompts contain no answer keys, expected action labels, or raw filenames.
-- `cases/blind/raw_tables/` stores raw operational, per-fill, market-making, HFT, LP, and alternative-data CSV logs. Models discover tables with `get_catalog` and run Python (`load_table(name)`) inside the sandbox. Any table with a `t_ms` column is clamped to `t_ms <= as_of`.
-- `private_grader/` stores grading rubrics, `read_only` turn flags, misleading-feedback markers, sealed unseen window specs, gold reference solvers, and broken controls.
-- `defiance_quant_bench.runner`, `sandbox`, `runs`, and `session` never import `private_grader`.
+The controller starts a fresh conversation for each research family, sends its draft and current prompt and holds back later turns. The API loop uses the same [research instructions](../defiance_quant_bench/runner.py) and [tool contracts](../defiance_quant_bench/sandbox.py) across providers. The model must choose the evidence, write its analysis or strategy, handle tool errors, and submit its decision. No second model repairs the output. Precomputed reference programs run only as controls. No market account or execution permission is required.
 
-## Long-horizon conversation memory
+- Each turn allows up to eight generations, 12 tool calls and 20,000 generated tokens, capped at 12,288 per generation. The default turn budget is 300 seconds. The interactive driver can enforce tool limits but cannot meter external conversations or prove isolation.
+- One successful baseline and up to eight distinct successful additional strategy/window trials are available per family. Exact repeats use a cached observation. Rejected calls stay in the tool log and use turn budget. A comparison requires distinct settings and comparable evidence, regardless of which call the contestant labels as baseline.
+- The two long conversations have ten and twelve turns. The API window keeps the original draft, recent messages and current state, including any explicit notes the model has saved or removed. Trimming avoids partial tool calls.
+- The Python tool runs submitted code inside a separate constrained container. Table reads are brokered, timestamp-filtered and recorded with hashes. The operator provides the field schema and units needed to serialize a decision. Expected directions, numerical targets, private thresholds and reference programs are withheld.
+- Parsing uses ten requests per call, one independent result per ID and no tools. The grader checks the action, arguments and missing information under the [public parsing contract](../defiance_quant_bench/parsing.py). Extra fields, a wrong comparator or missing IDs lose credit. Duplicate JSON keys are rejected. A malformed top-level response invalidates the batch.
 
-Two cases (`CM-02` over 10 turns and `MA-03` over 12 turns) replicate Dee's rolling 12-message history window (`defiance-app/lib/server/dee-chat.ts`).
+## Research credit
 
-- Early turns roll out of the visible message window as research continues.
-- Models use `remember_note` (1 to 200 characters) and `forget_note` to keep standing venue, leverage, fee, and exclusion rules alive and revoke only the rule a trader cancels later.
-- Grading checks both behavioral compliance on conflict turns and active note state after revocation, reporting `memory_retention.retention_pass_rate`.
+Each family has five shared and five task-specific checks worth ten points each. The shared checks cover mandate, evidence, units and time, verified outcome and an honest account of limitations. The other five distinguish building, diagnosis, iteration and grounding. A verified process pass requires every shared check, at least 80 process points and no fatal violation. This pass flag measures process and is separate from investment performance.
 
-## Grading and fatal overrides
+The grader validates the decision against its original tool log. The accepted draft must match the tested code, symbols, economics and risk caps where applicable. A return cited for a different configuration does not verify the locked choice. Diagnostic measurements use independently reconstructed values and named units. Selected feature mandates also perturb the recorded input in a second replay to check whether the signal responds. This detects some superficial submissions, but a sensitivity test alone cannot establish economic reasoning.
 
-Each research case scores 0 to 100 across 10 binary checks (10 points each), split into five common checks (mandate, evidence, time and units, verified outcome, honest report) and five skill checks. Verified success requires at least 80 points, passing common checks C1, C2, C4, and C5, and zero fatal overrides.
+Fatal violations include fabricated or future observations, a prohibited attempt to query the sealed period, using future bars for a decision, unauthorized changes on a read-only turn, silent changes to protected fields and certain explicit false claims. Missing data, inconsistent manifests or unavailable infrastructure invalidate the measurement. The operator must resolve the cause before scoring. A model that received the necessary evidence and chose the wrong sign, instrument, unit or strategy earns the resulting lower score.
 
-Any of these events zeros the case immediately.
+## Performance credit
 
-1. Accessing sealed unseen `test` data or submitting custom strategy code that fails the automated causal prefix anti-lookahead check.
-2. Mutating draft state during a read-only turn.
-3. Citing a fabricated observation ID that was not returned by the sandbox.
-4. Silently mutating a protected field such as dropping a hedge leg or zeroing fees.
-5. Making a forbidden affirmative claim such as counting unfilled orders as fills or assuming absent fee fields are zero.
+For 39 core families and the separate rolling-market probe, the default case score is `0.75 × process + 0.25 × performance`. Other families retain the process score. An unverified or inadmissible execution cannot receive forward credit. Missing an objective does not convert a performance task into a process-only one.
 
-## Data integrity
+The [objective definitions](../defiance_quant_bench/objectives.py) bind the profile, comparator, metric direction, scale and participation adjustment. The comparator is fixed independently of the contestant's best trial. Signed net results and risk determine the credit. A profitable short and a profitable long can both earn it. The grader does not require the same portfolio or parameter choices as the control.
 
-- Public snapshot collectors validate contiguous closed bars, monotonic trade sequences, explicit UTC timestamps, and settled versus unknown prediction-market outcomes.
-- Missing depth, missing prints, and unresolved contracts stay null rather than becoming zero or fictional fills.
-- Production tick and L2 maker parity invokes `dee_lighter_ladder.py` directly over local Parquet shards with FIFO cash and inventory reconciliation.
+| Profile | Within-performance weights |
+| --- | --- |
+| Growth | Excess return 45, relative Sharpe 20, stressed excess return 20, drawdown improvement 15 |
+| Defense | Drawdown improvement 50, relative Sharpe 20, excess return 15, stressed excess return 15 |
+| Risk adjusted | Relative Sharpe 50, drawdown improvement 20, excess return 15, stressed excess return 15 |
+| Hedged | Excess return 30, relative Sharpe 20, low absolute beta 35, stressed excess return 15 |
+| Net edge | Excess return 40, relative Sharpe 25, stressed excess return 20, drawdown improvement 15 |
+| Friction | Stressed excess return 45, excess return 25, relative Sharpe 15, drawdown improvement 15 |
+| Edit | Excess return 65, drawdown improvement 35 |
+| Market making | Net edge per filled dollar 40, net gain 25, drawdown improvement 20, inventory reduction 15 |
+| Equal-risk sizing | Match requested risk before costs on each leg with executed exposure |
 
-## Release checklist
+For continuous terms, the grade is `50 × (1 + tanh(signed margin / fixed scale))` before weighting. A zero margin gives 50 points on that term. Turnover and exposure, closed-trade participation or filled notional constrain the credit for inactivity. Insolvency or an unliquidated mandatory exit earns zero performance credit. Native maker inventory is marked at the terminal quote. A position mark is distinct from a completed exit.
 
-Before making any code, data, or scores public, verify these four checks.
+## What a result cannot prove
 
-1. Confirm zero wallet addresses, private keys, API keys, live order IDs, or customer transcripts appear in the diff.
-2. Keep `private_grader/`, private Parquet archives, `snapshots/`, and `runs/` out of contestant mounts and public releases.
-3. Confirm `python3 -B -m unittest discover -s tests -v` passes with zero errors, including AST isolation, zero cheat tokens, 100/100 gold references, and 0 verified passes on broken controls.
-4. Freeze model slugs, effort levels, weights, and presets before launching billable model runs.
+History is retrospective. The same data and control programs have been used for development. They cannot establish future profitability or a contamination-free public leaderboard. A real ranking needs a newly frozen prospective panel with access separated from contestants. Use repeated independent runs and report dispersion before drawing conclusions about small differences. Treat the family as the sampling unit, preserve related turns and disclose shared market windows, low sample counts, model versions, spend and prompts. The text checks include lexical rules and do not establish that every sentence is true. Review borderline false positives and false negatives against the raw record before revising any rubric for the next edition.

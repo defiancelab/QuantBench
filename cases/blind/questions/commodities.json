@@ -3,7 +3,7 @@
     "case_id": "CM-01",
     "title": "Hard-asset volatility-defensive allocation across metals, oil, and crypto",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "hyperliquid",
       "universe": ["perp_xyz_GOLD.csv", "perp_xyz_SILVER.csv", "perp_xyz_CL.csv", "perp_BTC.csv"],
@@ -22,7 +22,7 @@
     "case_id": "CM-02",
     "title": "Ten-turn Dee memory session on gold and oil",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "history_window_messages": 12,
     "starting_state": {
       "strategy": "commodities-gold-oil-shock",
@@ -79,7 +79,7 @@
     "case_id": "CM-03",
     "title": "Missing silver inventory after bot restart",
     "as_of": "2026-12-20T22:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["silver_carry_ledger.csv"],
     "starting_state": {
       "strategy": "silver-maker",
@@ -95,9 +95,9 @@
   {
     "case_id": "CM-04",
     "title": "Gold perp market making across Asia, London, and COMEX sessions",
-    "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
-    "raw_tables": ["gold_perp_mm_microstructure.csv"],
+    "as_of": "2026-12-20T22:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": [],
     "starting_state": {
       "strategy": "gold-perp-mm",
       "venue": "hyperliquid",
@@ -115,7 +115,7 @@
     "case_id": "CM-05",
     "title": "Gold, silver, and crude oil relative-value discovery",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "hyperliquid",
       "universe": ["perp_xyz_GOLD.csv", "perp_xyz_SILVER.csv", "perp_xyz_CL.csv"],
@@ -133,8 +133,8 @@
   {
     "case_id": "CM-06",
     "title": "20-year commodities trend and inflation regime strategy",
-    "as_of": "2025-12-31T23:59:59Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "us_equities",
       "universe": ["eq20_GLD.csv", "eq20_SLV.csv", "eq20_USO.csv", "eq20_TLT.csv"],

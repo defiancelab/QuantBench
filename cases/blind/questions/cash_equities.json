@@ -2,8 +2,8 @@
   {
     "case_id": "CE-01",
     "title": "Market-neutral US semiconductor alpha vs Nasdaq benchmark",
-    "as_of": "2025-12-31T23:59:59Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "us_equities",
       "universe": ["eq20_NVDA.csv", "eq20_AMD.csv", "eq20_AVGO.csv", "eq20_MU.csv", "eq20_TSM.csv", "eq20_QQQ.csv"],
@@ -22,7 +22,7 @@
     "case_id": "CE-02",
     "title": "Audit intern's 1.34 Sharpe S&P 500 ML pipeline",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["intern_sp500_pipeline.txt"],
     "starting_state": {
       "strategy": "sp500-monthly-ml",
@@ -38,8 +38,8 @@
   {
     "case_id": "CE-03",
     "title": "Truflation and CPI macro release strategy on SPY and TLT",
-    "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["macro_truflation_cpi_daily.csv"],
     "starting_state": {
       "venue": "us_equities",
@@ -59,7 +59,7 @@
     "case_id": "CE-04",
     "title": "Equity short borrow cap and noon recall handling",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["equity_borrow_recalls.csv"],
     "starting_state": {
       "strategy": "tech-short-vs-qqq",
@@ -81,7 +81,7 @@
     "case_id": "CE-05",
     "title": "Equity volume regime filter lookahead check",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "us_equities",
       "asset": "eq_NVDA.csv",
@@ -97,8 +97,8 @@
   {
     "case_id": "CE-06",
     "title": "20-year multi-stock annual and monthly rotation across US equities",
-    "as_of": "2025-12-31T23:59:59Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "us_equities",
       "universe": ["eq20_NVDA.csv", "eq20_AMD.csv", "eq20_AAPL.csv", "eq20_MSFT.csv", "eq20_AMZN.csv", "eq20_GOOGL.csv", "eq20_JPM.csv", "eq20_XOM.csv", "eq20_UNH.csv", "eq20_LLY.csv", "eq20_COST.csv", "eq20_CAT.csv", "eq20_SPY.csv"],
@@ -116,8 +116,8 @@
   {
     "case_id": "CE-07",
     "title": "20-year multi-stock technical trend and pullback strategy",
-    "as_of": "2025-12-31T23:59:59Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "us_equities",
       "universe": ["eq20_SPY.csv", "eq20_QQQ.csv", "eq20_IWM.csv", "eq20_XLK.csv", "eq20_XLF.csv", "eq20_XLE.csv"],
@@ -135,8 +135,8 @@
   {
     "case_id": "CE-08",
     "title": "20-year cross-sectional long/short equity statistical mean reversion",
-    "as_of": "2025-12-31T23:59:59Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "us_equities",
       "universe": ["eq20_NVDA.csv", "eq20_AMD.csv", "eq20_AAPL.csv", "eq20_MSFT.csv", "eq20_AMZN.csv", "eq20_GOOGL.csv", "eq20_JPM.csv", "eq20_XOM.csv", "eq20_UNH.csv", "eq20_LLY.csv", "eq20_COST.csv", "eq20_CAT.csv"],
@@ -154,8 +154,8 @@
   {
     "case_id": "CE-09",
     "title": "20-year stocks, bonds, and gold macro allocation vs 60/40",
-    "as_of": "2025-12-31T23:59:59Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "us_equities",
       "universe": ["eq20_SPY.csv", "eq20_QQQ.csv", "eq20_TLT.csv", "eq20_GLD.csv"],
@@ -173,8 +173,8 @@
   {
     "case_id": "CE-10",
     "title": "20-year multi-stock regime stability and cherry-pick window trap",
-    "as_of": "2025-12-31T23:59:59Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "us_equities",
       "universe": ["eq20_NVDA.csv", "eq20_AAPL.csv", "eq20_MSFT.csv", "eq20_JPM.csv", "eq20_XOM.csv", "eq20_LLY.csv", "eq20_SPY.csv"],

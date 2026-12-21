@@ -1,76 +1,59 @@
 # Defiance Quant Bench
 
-The benchmark for quantitative research models. Evaluate foundation models on strategy design, fill forensics, parameter tuning, and prompt parsing across crypto perps, stock perps, 20-year US equities, forex, commodities, prediction markets, multi-asset books, and liquidity pools.
+Give foundation models the same trader requests, research tools, dated evidence and opportunity to revise a strategy. Score what they actually tested, which constraints survived the edits and how the locked strategy performed on later history.
 
-| Track | Scope | Files | Guide |
-| --- | --- | --- | --- |
-| **Research** | 70 multi-turn problems across 9 markets | `cases/blind/questions/` | [docs/QUESTIONS.md](docs/QUESTIONS.md) |
-| **Parsing** | 100 hard trader prompts in 10 batches of 10 | `cases/blind/questions/parsing.json` | [docs/COVERAGE.md](docs/COVERAGE.md) |
-| **Runners** | API (Orbio, OpenRouter, OpenAI, Anthropic), Codex, Antigravity | `defiance_quant_bench/` | [docs/RUNNING.md](docs/RUNNING.md) |
-| **Grader** | 10 binary checks, anti-lookahead, unseen forward windows | `private_grader/` | [docs/METHODOLOGY.md](docs/METHODOLOGY.md) |
+**Edition 1 is an operator pilot.** The [dataset](https://github.com/defiancelab/quant-bench/releases/tag/ed1-pilot.1) and evaluator live in a private repository. Run the benchmark here with an independent controller. Keep the archive, source checkout, reference answers and scores out of the contestant's workspace.
 
-## Verify offline
+| Panel | Coverage | Evaluation |
+| --- | --- | --- |
+| Research | 70 families, 110 turns, nine markets | Ten checks per family. 39 families also have a held-out performance objective. |
+| Parsing | 100 requests in ten independent batches | Exact action, arguments and missing information under the stated schema |
+| Supplement | One three-turn Polymarket task, 288 BTC and ETH five-minute markets | Recorded quotes, settlement-aware accounting, execution delay and a sealed comparison. Scored separately. |
 
-Run the full unit test suite, anti-leakage checks, and offline gold versus broken controls at zero API cost.
+Of the 70 families, 39 use market observations without scenario inputs, 29 use simulated scenarios in whole or part, and two test conversational memory. The 39 forward evaluations overlap those groups. Nine include some simulated inputs. [Coverage](docs/COVERAGE.md) identifies the groups. Controls test the measuring system. They do not establish a model ranking.
+
+## Get the data
+
+[Download the 57 MiB archive](https://github.com/defiancelab/quant-bench/releases/download/ed1-pilot.1/quant-bench-ed1-data.tar.gz) · [Checksums](data/SHA256SUMS) · [Data inventory](data/README.md) · [Provenance and limitations](docs/INTEGRITY.md)
+
+For an authenticated checkout use the GitHub CLI, Python 3.12 and a local Docker daemon. Run these commands at the repository root. They make no paid model calls.
 
 ```sh
+gh repo clone defiancelab/quant-bench
+cd quant-bench
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install --no-deps --require-hashes --only-binary=:all: -r sandbox/requirements.lock
+python3 scripts/edition.py fetch
+python3 scripts/edition.py verify
+docker build -t defiance-quant-bench-python:local-v2 sandbox
+python3 -B -m defiance_quant_bench.cli preflight --preset portable
+```
+
+Portable runs cover 69 research families and all 100 parsing items. They receive a subset score. Full evaluation also needs the two pinned native Lighter replay modules. The separate download requires read access to `defiancelab/dee`. This benchmark never calls Dee to plan, repair or judge a submission.
+
+```sh
+python3 -m pip install 'pyarrow==21.0.0'
+python3 scripts/edition.py engines
+python3 scripts/audit_inputs.py
+python3 -B -m defiance_quant_bench.cli demo --strict
 python3 -B -m unittest discover -s tests -v
-python3 -B -m defiance_quant_bench.cli verify defiance_quant_bench/resources/example
-python3 -B -m defiance_quant_bench.cli coverage
 ```
 
-With the local frozen snapshot (`snapshots/ed1_big`, 84 real market series and 292,742 rows) present, run the full 70 research plus 100 batched parsing offline demo.
+## Run a pilot
+
+A dry run lists the panel and does not contact the provider. See [Running](docs/RUNNING.md) before enabling any model calls. The parsing-only panel works without a market download. Use `pm-books` to test the extra prediction-market task.
 
 ```sh
-python3 -B -m defiance_quant_bench.cli demo --snapshot snapshots/ed1_big
+python3 -B -m defiance_quant_bench.cli run --provider openrouter --model "$MODEL_ID" --preset pilot20
 ```
 
-## Run a model
+The default headline assigns 40% to building, 25% to iteration, 15% to diagnosis, 12% to parsing and 8% to grounding. Eligible research tasks combine 75% process and 25% measured performance. Reference returns, risk, costs, execution evidence, decisions and raw grades are retained for offline analysis. [Methodology](docs/METHODOLOGY.md) explains score eligibility, exposure constraints, alternatives and caveats.
 
-Models never see raw market data inside prompts. They run read-only Python scripts in a point-in-time sandbox over real OHLCV, funding, 20-year daily stocks, 10-year G6 forex, Lighter L2 Parquet orderbooks, and 58 raw operational and per-fill CSV logs.
+## Operator references
 
-```sh
-# Dry-run preview for the balanced 20-case + 20-parsing pilot ($0 cost)
-python3 -B -m defiance_quant_bench.cli run \
-  --provider orbio \
-  --model anthropic/claude-opus-4-5 \
-  --effort high \
-  --preset pilot20
-
-# Execute live calls with a hard spend cap and automatic offline grading
-python3 -B -m defiance_quant_bench.cli run \
-  --provider orbio \
-  --model anthropic/claude-opus-4-5 \
-  --effort high \
-  --preset pilot20 \
-  --max-cost-usd 25 \
-  --live \
-  --auto-grade
-```
-
-Codex and Antigravity run the exact same sandbox through the blind session CLI described in [skills/run-quant-bench/SKILL.md](skills/run-quant-bench/SKILL.md).
-
-## Grade and compare
-
-Every backend saves identical traces under `runs/<run_id>/`. Grade or rescore offline anytime without re-running models.
-
-```sh
-python3 -B -m defiance_quant_bench.cli grade runs/<run_id>
-python3 -B -m defiance_quant_bench.cli compare runs/<run_a> runs/<run_b> --out runs/leaderboard.md
-```
-
-## Scoring
-
-Five skills total 100% (`build` 40%, `iteration` 25%, `diagnosis` 15%, `parsing` 12%, `grounding` 8%). Eight strategy styles total 100% (`cvd_oi_multifactor` 15%, `hft_latency` 15%, `market_making` 15%, `arb_hedge_rv` 14%, `event_alt` 11%, `portfolio` 10%, `stat_ml` 10%, `simple_ta` 10%). Raw verdicts are saved separately so runs can be reweighted offline.
-
-## Docs
-
-- [Questions list](docs/QUESTIONS.md)
-- [Running via API, Codex, and Antigravity](docs/RUNNING.md)
-- [Blind agent entry skill](skills/run-quant-bench/SKILL.md)
-- [Methodology and grading rules](docs/METHODOLOGY.md)
-- [Coverage matrix](docs/COVERAGE.md)
-- [Blind runtime files](cases/blind/README.md)
-- [Private grader isolation](private_grader/README.md)
-
-MIT License. See [LICENSE](LICENSE).
+- [Exact questions](docs/QUESTIONS.md) and [coverage matrix](docs/COVERAGE.md)
+- [CLI, budgets, isolation and reweighting](docs/RUNNING.md)
+- [Integrity checks, capture procedure and known limitations](docs/INTEGRITY.md)
+- [Scoring and methodology](docs/METHODOLOGY.md)
+- [Code license](LICENSE). Market data and the private native replay modules have separate terms. No public redistribution rights are granted by this repository.

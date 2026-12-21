@@ -1,21 +1,59 @@
 name: CI
-
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  offline-tests:
+  interfaces:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run zero-dependency unit and grading checks
+      - run: python3 -B -m unittest discover -s tests -v
+      - run: python3 scripts/question_index.py --check
+      - run: python3 -B -m defiance_quant_bench.cli coverage
+      - run: python3 -B -m defiance_quant_bench.cli verify defiance_quant_bench/resources/example
+      - name: Inspect runtime wheel boundary
+        run: |
+          python3 -m pip wheel --no-deps -w "$RUNNER_TEMP" .
+          python3 scripts/check_wheel.py "$RUNNER_TEMP"/quant_bench-*.whl
+
+  portable:
+    # The operator archive stays inside the originating repository.
+    if: github.repository == 'defiancelab/quant-bench' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      DQB_PORTABLE_CI: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch the edition
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download ed1-pilot.1 --repo defiancelab/quant-bench --pattern quant-bench-ed1-data.tar.gz --dir "$RUNNER_TEMP"
+      - name: Verify archive and frozen input manifest
+        run: |
+          python3 scripts/edition.py fetch --archive "$RUNNER_TEMP/quant-bench-ed1-data.tar.gz"
+          python3 scripts/edition.py verify
+      - name: Build the isolated Python worker
+        run: |
+          python3 -m pip install --require-hashes --only-binary=:all: --no-deps -r sandbox/requirements.lock
+          docker build -t defiance-quant-bench-python:local-v2 sandbox
+      - name: Check the research clocks and coverage
+        run: python3 scripts/audit_inputs.py --portable
+      - name: Replay portable controls and recorded-book supplement
         run: python3 -B -m unittest discover -s tests -v
-      - name: Print coverage matrix
-        run: python3 -B -m defiance_quant_bench.cli coverage
-      - name: Verify committed S&P 500 example snapshot
-        run: python3 -B -m defiance_quant_bench.cli verify defiance_quant_bench/resources/example

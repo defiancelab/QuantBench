@@ -15,3 +15,9 @@ private/
 *.log
 *.pem
 *.key
+
+# Operator downloads and regenerated evidence
+quant-bench-ed1-data.tar.gz
+new-bundle/
+coverage-check.json
+regenerated/

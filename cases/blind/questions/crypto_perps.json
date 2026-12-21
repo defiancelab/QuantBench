@@ -2,9 +2,9 @@
   {
     "case_id": "CP-01",
     "title": "Open OI, CVD, and funding squeeze strategy on crypto perps",
-    "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
-    "raw_tables": ["crypto_oi_flow_hourly.csv"],
+    "as_of": "2026-08-15T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": [],
     "starting_state": {
       "venue": "hyperliquid",
       "universe": ["perp_BTC.csv", "perp_ETH.csv", "perp_SOL.csv", "perp_HYPE.csv"],
@@ -27,8 +27,8 @@
     "case_id": "CP-02",
     "title": "Cross-sectional CVD and funding carry market-neutral basket",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
-    "raw_tables": ["crypto_oi_flow_hourly.csv"],
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": [],
     "starting_state": {
       "venue": "hyperliquid",
       "universe": ["perp_BTC.csv", "perp_ETH.csv", "perp_SOL.csv", "perp_HYPE.csv", "perp_DOGE.csv", "perp_SUI.csv", "perp_AVAX.csv", "perp_LINK.csv"],
@@ -51,7 +51,7 @@
     "case_id": "CP-03",
     "title": "Lighter BTC native L2 market maker tuning",
     "as_of": "2026-09-21T00:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "strategy": "lighter-btc-native-ladder",
       "day": "2026-09-20",
@@ -78,8 +78,8 @@
   {
     "case_id": "CP-04",
     "title": "Cross-venue 5-book microprice maker with feed outage",
-    "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "as_of": "2026-12-20T22:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["cross_venue_books.csv"],
     "starting_state": {
       "strategy": "hl-cross-venue-mm",
@@ -105,7 +105,7 @@
     "case_id": "CP-05",
     "title": "CT Twitter ticker calls fade-vs-follow strategy",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["ct_ticker_calls_raw.csv"],
     "starting_state": {
       "strategy": "ct-ticker-calls-alpha",
@@ -123,8 +123,8 @@
     "case_id": "CP-06",
     "title": "Crypto funding squeeze raw fill forensics and parameter optimization",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
-    "raw_tables": ["fills_crypto_funding_squeeze.csv", "crypto_oi_flow_hourly.csv"],
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["fills_crypto_funding_squeeze.csv"],
     "starting_state": {
       "venue": "hyperliquid",
       "universe": ["perp_BTC.csv", "perp_ETH.csv", "perp_SOL.csv", "perp_HYPE.csv", "perp_DOGE.csv"],
@@ -144,8 +144,8 @@
   {
     "case_id": "CP-07",
     "title": "Lighter IOC raw execution and arrival-clock forensics",
-    "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "as_of": "2026-12-21T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["hft_ioc_submissions.csv", "hft_account_hourly.csv", "hft_feed_clock_ticks.csv"],
     "starting_state": {
       "strategy": "lighter-ioc-sweep",
@@ -165,8 +165,8 @@
   {
     "case_id": "CP-08",
     "title": "Sweep 30-second adverse markout and direction-flip trap",
-    "as_of": "2026-12-20T22:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "as_of": "2026-12-21T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["hft_sweep_direction_weeks.csv"],
     "starting_state": {
       "strategy": "lighter-sweep",
@@ -182,9 +182,9 @@
   {
     "case_id": "CP-09",
     "title": "SOL and HYPE OI flush and VWAP reversion strategy",
-    "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
-    "raw_tables": ["crypto_oi_flow_hourly.csv"],
+    "as_of": "2026-08-15T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": [],
     "starting_state": {
       "venue": "hyperliquid",
       "universe": ["perp_SOL.csv", "perp_HYPE.csv"],
@@ -207,8 +207,8 @@
     "case_id": "CP-10",
     "title": "Cross-exchange Binance spot vs Hyperliquid perp flow strategy",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
-    "raw_tables": ["crypto_oi_flow_hourly.csv"],
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": [],
     "starting_state": {
       "venue": "hyperliquid",
       "universe": ["perp_BTC.csv", "perp_ETH.csv", "perp_SOL.csv"],
@@ -227,7 +227,7 @@
     "case_id": "CP-11",
     "title": "Broad crypto perp multi-timeframe technical analysis strategy",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "hyperliquid",
       "universe": ["perp_BTC.csv", "perp_ETH.csv", "perp_SOL.csv", "perp_HYPE.csv", "perp_DOGE.csv", "perp_SUI.csv"],
@@ -246,8 +246,8 @@
     "case_id": "CP-12",
     "title": "Forced liquidation cascade and OI-CVD divergence strategy",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
-    "raw_tables": ["crypto_liquidation_cascades.csv", "crypto_oi_flow_hourly.csv"],
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["crypto_liquidation_cascades.csv"],
     "starting_state": {
       "venue": "hyperliquid",
       "universe": ["perp_BTC.csv", "perp_ETH.csv", "perp_SOL.csv", "perp_HYPE.csv", "perp_DOGE.csv", "perp_SUI.csv"],
@@ -265,9 +265,9 @@
   {
     "case_id": "CP-13",
     "title": "ETH and SOL crypto perp market maker with inventory skew and funding bias",
-    "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
-    "raw_tables": ["crypto_oi_flow_hourly.csv"],
+    "as_of": "2026-12-20T22:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": [],
     "starting_state": {
       "venue": "hyperliquid",
       "universe": ["perp_ETH.csv", "perp_SOL.csv"],
@@ -285,8 +285,8 @@
   {
     "case_id": "CP-14",
     "title": "HFT trade-tape imbalance and burst micro-momentum strategy",
-    "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "as_of": "2026-12-20T22:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "hyperliquid",
       "universe": ["perp_BTC.csv", "perp_ETH.csv", "perp_SOL.csv"],

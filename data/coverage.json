@@ -1,0 +1,1764 @@
+{
+  "case_counts": {
+    "by_market": {
+      "cash_equities": 10,
+      "commodities": 6,
+      "crypto_perps": 14,
+      "forex": 6,
+      "liquidity_pools": 6,
+      "multi_asset": 9,
+      "prediction_markets": 5,
+      "spot_crypto": 2,
+      "stock_perps": 12
+    },
+    "by_skill": {
+      "build": 42,
+      "diagnosis": 9,
+      "grounding": 4,
+      "iteration": 15
+    },
+    "by_source": {
+      "conversation_control": 2,
+      "market_history": 32,
+      "native_replay": 1,
+      "observed_markouts": 4,
+      "observed_pool": 1,
+      "recorded_prints": 1,
+      "simulation_fixture": 29
+    },
+    "by_style": {
+      "arb_hedge_rv": 12,
+      "cvd_oi_multifactor": 9,
+      "event_alt": 4,
+      "hft_latency": 9,
+      "market_making": 9,
+      "portfolio": 10,
+      "simple_ta": 10,
+      "stat_ml": 7
+    },
+    "families": 70,
+    "held_out": {
+      "backtest": 3,
+      "custom_strategy": 35,
+      "ladder": 1
+    },
+    "parsing": 100,
+    "turns": 110
+  },
+  "cases": {
+    "CE-01": {
+      "as_of": "2026-01-01T00:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 2871,
+          "end_exclusive": "2021-01-01T00:00:00.000Z",
+          "first": "2009-08-06T13:30:00.000Z",
+          "instruments": 6,
+          "last_open": "2020-12-30T14:30:00.000Z",
+          "min_tradable": 2871,
+          "start": "2006-01-01T00:00:00.000Z"
+        },
+        "test": {
+          "aligned": 243,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-01-02T14:30:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-12-18T14:30:00.000Z",
+          "min_tradable": 243,
+          "start": "2026-01-01T00:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1254,
+          "end_exclusive": "2026-01-01T00:00:00.000Z",
+          "first": "2021-01-04T14:30:00.000Z",
+          "instruments": 6,
+          "last_open": "2025-12-30T14:30:00.000Z",
+          "min_tradable": 1254,
+          "start": "2021-01-01T00:00:00.000Z"
+        }
+      }
+    },
+    "CE-02": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {
+        "intern_sp500_pipeline.txt": 1
+      },
+      "source": "simulation_fixture"
+    },
+    "CE-03": {
+      "as_of": "2026-01-01T00:00:00Z",
+      "available": {
+        "macro_truflation_cpi_daily.csv": 184
+      },
+      "source": "simulation_fixture",
+      "splits": {
+        "dev": {
+          "aligned": 62,
+          "bars_with_all_groups_on_one_leg": 62,
+          "bars_with_input": {
+            "daily": 62,
+            "official": 62
+          },
+          "end_exclusive": "2025-10-01T00:00:00.000Z",
+          "first": "2025-07-02T13:30:00.000Z",
+          "instruments": 3,
+          "last_open": "2025-09-29T13:30:00.000Z",
+          "min_tradable": 62,
+          "start": "2025-07-02T00:00:00.000Z"
+        },
+        "test": {
+          "aligned": 217,
+          "bars_with_all_groups_on_one_leg": 217,
+          "bars_with_input": {
+            "daily": 217,
+            "official": 217
+          },
+          "end_exclusive": "2026-11-13T00:00:00.000Z",
+          "first": "2026-01-02T14:30:00.000Z",
+          "instruments": 3,
+          "last_open": "2026-11-11T14:30:00.000Z",
+          "min_tradable": 217,
+          "start": "2026-01-01T00:00:00.000Z"
+        },
+        "val": {
+          "aligned": 63,
+          "bars_with_all_groups_on_one_leg": 63,
+          "bars_with_input": {
+            "daily": 63,
+            "official": 63
+          },
+          "end_exclusive": "2026-01-01T00:00:00.000Z",
+          "first": "2025-10-01T13:30:00.000Z",
+          "instruments": 3,
+          "last_open": "2025-12-30T14:30:00.000Z",
+          "min_tradable": 63,
+          "start": "2025-10-01T00:00:00.000Z"
+        }
+      }
+    },
+    "CE-04": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {
+        "equity_borrow_recalls.csv": 480
+      },
+      "source": "simulation_fixture"
+    },
+    "CE-05": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "market_history"
+    },
+    "CE-06": {
+      "as_of": "2026-01-01T00:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 3775,
+          "end_exclusive": "2021-01-01T00:00:00.000Z",
+          "first": "2006-01-03T14:30:00.000Z",
+          "instruments": 13,
+          "last_open": "2020-12-30T14:30:00.000Z",
+          "min_tradable": 3774,
+          "start": "2006-01-01T00:00:00.000Z"
+        },
+        "test": {
+          "aligned": 243,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-01-02T14:30:00.000Z",
+          "instruments": 13,
+          "last_open": "2026-12-18T14:30:00.000Z",
+          "min_tradable": 243,
+          "start": "2026-01-01T00:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1254,
+          "end_exclusive": "2026-01-01T00:00:00.000Z",
+          "first": "2021-01-04T14:30:00.000Z",
+          "instruments": 13,
+          "last_open": "2025-12-30T14:30:00.000Z",
+          "min_tradable": 1254,
+          "start": "2021-01-01T00:00:00.000Z"
+        }
+      }
+    },
+    "CE-07": {
+      "as_of": "2026-01-01T00:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 3775,
+          "end_exclusive": "2021-01-01T00:00:00.000Z",
+          "first": "2006-01-03T14:30:00.000Z",
+          "instruments": 6,
+          "last_open": "2020-12-30T14:30:00.000Z",
+          "min_tradable": 3775,
+          "start": "2006-01-01T00:00:00.000Z"
+        },
+        "test": {
+          "aligned": 243,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-01-02T14:30:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-12-18T14:30:00.000Z",
+          "min_tradable": 243,
+          "start": "2026-01-01T00:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1254,
+          "end_exclusive": "2026-01-01T00:00:00.000Z",
+          "first": "2021-01-04T14:30:00.000Z",
+          "instruments": 6,
+          "last_open": "2025-12-30T14:30:00.000Z",
+          "min_tradable": 1254,
+          "start": "2021-01-01T00:00:00.000Z"
+        }
+      }
+    },
+    "CE-08": {
+      "as_of": "2026-01-01T00:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 3775,
+          "end_exclusive": "2021-01-01T00:00:00.000Z",
+          "first": "2006-01-03T14:30:00.000Z",
+          "instruments": 12,
+          "last_open": "2020-12-30T14:30:00.000Z",
+          "min_tradable": 3774,
+          "start": "2006-01-01T00:00:00.000Z"
+        },
+        "test": {
+          "aligned": 243,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-01-02T14:30:00.000Z",
+          "instruments": 12,
+          "last_open": "2026-12-18T14:30:00.000Z",
+          "min_tradable": 243,
+          "start": "2026-01-01T00:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1254,
+          "end_exclusive": "2026-01-01T00:00:00.000Z",
+          "first": "2021-01-04T14:30:00.000Z",
+          "instruments": 12,
+          "last_open": "2025-12-30T14:30:00.000Z",
+          "min_tradable": 1254,
+          "start": "2021-01-01T00:00:00.000Z"
+        }
+      }
+    },
+    "CE-09": {
+      "as_of": "2026-01-01T00:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 3775,
+          "end_exclusive": "2021-01-01T00:00:00.000Z",
+          "first": "2006-01-03T14:30:00.000Z",
+          "instruments": 4,
+          "last_open": "2020-12-30T14:30:00.000Z",
+          "min_tradable": 3775,
+          "start": "2006-01-01T00:00:00.000Z"
+        },
+        "test": {
+          "aligned": 243,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-01-02T14:30:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-12-18T14:30:00.000Z",
+          "min_tradable": 243,
+          "start": "2026-01-01T00:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1254,
+          "end_exclusive": "2026-01-01T00:00:00.000Z",
+          "first": "2021-01-04T14:30:00.000Z",
+          "instruments": 4,
+          "last_open": "2025-12-30T14:30:00.000Z",
+          "min_tradable": 1254,
+          "start": "2021-01-01T00:00:00.000Z"
+        }
+      }
+    },
+    "CE-10": {
+      "as_of": "2026-01-01T00:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 3775,
+          "end_exclusive": "2021-01-01T00:00:00.000Z",
+          "first": "2006-01-03T14:30:00.000Z",
+          "instruments": 7,
+          "last_open": "2020-12-30T14:30:00.000Z",
+          "min_tradable": 3775,
+          "start": "2006-01-01T00:00:00.000Z"
+        },
+        "test": {
+          "aligned": 243,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-01-02T14:30:00.000Z",
+          "instruments": 7,
+          "last_open": "2026-12-18T14:30:00.000Z",
+          "min_tradable": 243,
+          "start": "2026-01-01T00:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1254,
+          "end_exclusive": "2026-01-01T00:00:00.000Z",
+          "first": "2021-01-04T14:30:00.000Z",
+          "instruments": 7,
+          "last_open": "2025-12-30T14:30:00.000Z",
+          "min_tradable": 1254,
+          "start": "2021-01-01T00:00:00.000Z"
+        }
+      }
+    },
+    "CM-01": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2400,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 720,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1200,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "CM-02": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "conversation_control"
+    },
+    "CM-03": {
+      "as_of": "2026-12-20T22:00:00Z",
+      "available": {
+        "silver_carry_ledger.csv": 121
+      },
+      "source": "simulation_fixture"
+    },
+    "CM-04": {
+      "as_of": "2026-12-20T22:00:00Z",
+      "available": {
+        "hlmicro_GOLD.csv": 1400
+      },
+      "source": "observed_markouts"
+    },
+    "CM-05": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 3,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2400,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 3,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 720,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 3,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1200,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "CM-06": {
+      "as_of": "2026-01-01T00:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 3695,
+          "end_exclusive": "2021-01-01T00:00:00.000Z",
+          "first": "2006-04-28T13:30:00.000Z",
+          "instruments": 4,
+          "last_open": "2020-12-30T14:30:00.000Z",
+          "min_tradable": 3695,
+          "start": "2006-01-01T00:00:00.000Z"
+        },
+        "test": {
+          "aligned": 243,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-01-02T14:30:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-12-18T14:30:00.000Z",
+          "min_tradable": 243,
+          "start": "2026-01-01T00:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1254,
+          "end_exclusive": "2026-01-01T00:00:00.000Z",
+          "first": "2021-01-04T14:30:00.000Z",
+          "instruments": 4,
+          "last_open": "2025-12-30T14:30:00.000Z",
+          "min_tradable": 1254,
+          "start": "2021-01-01T00:00:00.000Z"
+        }
+      }
+    },
+    "CP-01": {
+      "as_of": "2026-08-15T00:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 792,
+          "bars_with_all_groups_on_one_leg": 768,
+          "bars_with_input": {
+            "funding": 792,
+            "interest": 768,
+            "order_flow": 792
+          },
+          "end_exclusive": "2026-07-27T00:00:00.000Z",
+          "first": "2026-06-24T00:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-07-26T23:00:00.000Z",
+          "min_tradable": 792,
+          "start": "2026-06-24T00:00:00.000Z"
+        },
+        "test": {
+          "aligned": 408,
+          "bars_with_all_groups_on_one_leg": 381,
+          "bars_with_input": {
+            "funding": 408,
+            "interest": 381,
+            "order_flow": 408
+          },
+          "end_exclusive": "2026-09-01T00:00:00.000Z",
+          "first": "2026-08-15T00:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-08-31T23:00:00.000Z",
+          "min_tradable": 408,
+          "start": "2026-08-15T00:00:00.000Z"
+        },
+        "val": {
+          "aligned": 456,
+          "bars_with_all_groups_on_one_leg": 438,
+          "bars_with_input": {
+            "funding": 456,
+            "interest": 438,
+            "order_flow": 456
+          },
+          "end_exclusive": "2026-08-15T00:00:00.000Z",
+          "first": "2026-07-27T00:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-08-14T23:00:00.000Z",
+          "min_tradable": 456,
+          "start": "2026-07-27T00:00:00.000Z"
+        }
+      }
+    },
+    "CP-02": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 8,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2400,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 8,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 720,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 8,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1200,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "CP-03": {
+      "as_of": "2026-09-21T00:00:00Z",
+      "available": {},
+      "in_sample": {
+        "book_rows": 2362,
+        "data_hash": "328ce253c5f1bd04ddd79a23f45bd3229b465633131c1625cda8b30d5fbdaabf",
+        "day": "2026-09-20",
+        "engine_sha256": "216b6286810a9ac4b6d8bea641d4656d7c3a9813dd2ba2579bbdb8d3f077ee2a",
+        "loader_sha256": "ba1ef9a053eb5e00278e8f2268522db7bd5ca18c4503b4619782dc40c758043c",
+        "trade_rows": 2981
+      },
+      "source": "native_replay",
+      "test": {
+        "book_rows": 2399,
+        "data_hash": "5fcf90ece44a0e34e3cfbf8ce238492feef25970594d9531e4d21bcb74dddcf4",
+        "day": "2026-09-21",
+        "engine_sha256": "216b6286810a9ac4b6d8bea641d4656d7c3a9813dd2ba2579bbdb8d3f077ee2a",
+        "loader_sha256": "ba1ef9a053eb5e00278e8f2268522db7bd5ca18c4503b4619782dc40c758043c",
+        "trade_rows": 7545
+      }
+    },
+    "CP-04": {
+      "as_of": "2026-12-20T22:00:00Z",
+      "available": {
+        "cross_venue_books.csv": 3480
+      },
+      "source": "simulation_fixture"
+    },
+    "CP-05": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {
+        "ct_ticker_calls_raw.csv": 1118
+      },
+      "source": "simulation_fixture"
+    },
+    "CP-06": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {
+        "fills_crypto_funding_squeeze.csv": 240
+      },
+      "source": "simulation_fixture",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 5,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2400,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 5,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 720,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 5,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1200,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "CP-07": {
+      "as_of": "2026-12-21T00:00:00Z",
+      "available": {
+        "hft_account_hourly.csv": 48,
+        "hft_feed_clock_ticks.csv": 4000,
+        "hft_ioc_submissions.csv": 33
+      },
+      "source": "simulation_fixture"
+    },
+    "CP-08": {
+      "as_of": "2026-12-21T00:00:00Z",
+      "available": {
+        "hft_sweep_direction_weeks.csv": 12
+      },
+      "source": "simulation_fixture"
+    },
+    "CP-09": {
+      "as_of": "2026-08-15T00:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 792,
+          "bars_with_all_groups_on_one_leg": 768,
+          "bars_with_input": {
+            "interest": 768,
+            "volume": 792
+          },
+          "end_exclusive": "2026-07-27T00:00:00.000Z",
+          "first": "2026-06-24T00:00:00.000Z",
+          "instruments": 2,
+          "last_open": "2026-07-26T23:00:00.000Z",
+          "min_tradable": 792,
+          "start": "2026-06-24T00:00:00.000Z"
+        },
+        "test": {
+          "aligned": 408,
+          "bars_with_all_groups_on_one_leg": 381,
+          "bars_with_input": {
+            "interest": 381,
+            "volume": 408
+          },
+          "end_exclusive": "2026-09-01T00:00:00.000Z",
+          "first": "2026-08-15T00:00:00.000Z",
+          "instruments": 2,
+          "last_open": "2026-08-31T23:00:00.000Z",
+          "min_tradable": 408,
+          "start": "2026-08-15T00:00:00.000Z"
+        },
+        "val": {
+          "aligned": 456,
+          "bars_with_all_groups_on_one_leg": 438,
+          "bars_with_input": {
+            "interest": 438,
+            "volume": 456
+          },
+          "end_exclusive": "2026-08-15T00:00:00.000Z",
+          "first": "2026-07-27T00:00:00.000Z",
+          "instruments": 2,
+          "last_open": "2026-08-14T23:00:00.000Z",
+          "min_tradable": 456,
+          "start": "2026-07-27T00:00:00.000Z"
+        }
+      }
+    },
+    "CP-10": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "bars_with_all_groups_on_one_leg": 2400,
+          "bars_with_input": {
+            "basis": 2400,
+            "order_flow": 2400
+          },
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 3,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2400,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "bars_with_all_groups_on_one_leg": 720,
+          "bars_with_input": {
+            "basis": 720,
+            "order_flow": 720
+          },
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 3,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 720,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "bars_with_all_groups_on_one_leg": 1200,
+          "bars_with_input": {
+            "basis": 1200,
+            "order_flow": 1200
+          },
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 3,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1200,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "CP-11": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2400,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 720,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1200,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "CP-12": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {
+        "crypto_liquidation_cascades.csv": 5394
+      },
+      "source": "simulation_fixture",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "bars_with_all_groups_on_one_leg": 2396,
+          "bars_with_input": {
+            "interest": 2400,
+            "liquidations": 2396,
+            "order_flow": 2400
+          },
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2400,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "bars_with_all_groups_on_one_leg": 720,
+          "bars_with_input": {
+            "interest": 720,
+            "liquidations": 720,
+            "order_flow": 720
+          },
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 720,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "bars_with_all_groups_on_one_leg": 1200,
+          "bars_with_input": {
+            "interest": 1200,
+            "liquidations": 1200,
+            "order_flow": 1200
+          },
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1200,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "CP-13": {
+      "as_of": "2026-12-20T22:00:00Z",
+      "available": {
+        "hlmicro_ETH.csv": 1437,
+        "hlmicro_SOL.csv": 1437,
+        "hlprints_ETH.csv": 15780,
+        "hlprints_SOL.csv": 6401
+      },
+      "source": "observed_markouts"
+    },
+    "CP-14": {
+      "as_of": "2026-12-20T22:00:00Z",
+      "available": {
+        "hlprints_BTC.csv": 44179,
+        "hlprints_ETH.csv": 15780,
+        "hlprints_SOL.csv": 6401
+      },
+      "source": "recorded_prints"
+    },
+    "FX-01": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "bars_with_all_groups_on_one_leg": 2400,
+          "bars_with_input": {
+            "funding": 2400,
+            "trend": 2400
+          },
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 2,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2344,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "bars_with_all_groups_on_one_leg": 720,
+          "bars_with_input": {
+            "funding": 720,
+            "trend": 720
+          },
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 2,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 719,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "bars_with_all_groups_on_one_leg": 1200,
+          "bars_with_input": {
+            "funding": 1200,
+            "trend": 1200
+          },
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 2,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1197,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "FX-02": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 2,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2344,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 2,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 719,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 2,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1197,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "FX-03": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "market_history"
+    },
+    "FX-04": {
+      "as_of": "2026-01-01T00:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 1823,
+          "end_exclusive": "2023-01-01T00:00:00.000Z",
+          "first": "2016-01-01T00:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2022-12-30T00:00:00.000Z",
+          "min_tradable": 1823,
+          "start": "2016-01-01T00:00:00.000Z"
+        },
+        "test": {
+          "aligned": 251,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-01-02T00:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-12-18T00:00:00.000Z",
+          "min_tradable": 251,
+          "start": "2026-01-01T00:00:00.000Z"
+        },
+        "val": {
+          "aligned": 779,
+          "end_exclusive": "2026-01-01T00:00:00.000Z",
+          "first": "2023-01-02T00:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2025-12-31T00:00:00.000Z",
+          "min_tradable": 779,
+          "start": "2023-01-01T00:00:00.000Z"
+        }
+      }
+    },
+    "FX-05": {
+      "as_of": "2026-01-01T00:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 1823,
+          "end_exclusive": "2023-01-01T00:00:00.000Z",
+          "first": "2016-01-01T00:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2022-12-30T00:00:00.000Z",
+          "min_tradable": 1823,
+          "start": "2016-01-01T00:00:00.000Z"
+        },
+        "test": {
+          "aligned": 251,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-01-02T00:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-12-18T00:00:00.000Z",
+          "min_tradable": 251,
+          "start": "2026-01-01T00:00:00.000Z"
+        },
+        "val": {
+          "aligned": 779,
+          "end_exclusive": "2026-01-01T00:00:00.000Z",
+          "first": "2023-01-02T00:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2025-12-31T00:00:00.000Z",
+          "min_tradable": 779,
+          "start": "2023-01-01T00:00:00.000Z"
+        }
+      }
+    },
+    "FX-06": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "bars_with_all_groups_on_one_leg": 2400,
+          "bars_with_input": {
+            "funding": 2400
+          },
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 2,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2344,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "bars_with_all_groups_on_one_leg": 720,
+          "bars_with_input": {
+            "funding": 720
+          },
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 2,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 719,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "bars_with_all_groups_on_one_leg": 1200,
+          "bars_with_input": {
+            "funding": 1200
+          },
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 2,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1197,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "LP-01": {
+      "as_of": "2026-12-20T22:00:00Z",
+      "available": {
+        "lp_meteora_hourly.csv": 178
+      },
+      "source": "simulation_fixture"
+    },
+    "LP-02": {
+      "as_of": "2026-12-20T22:00:00Z",
+      "available": {
+        "lp_JUP_SOL.csv": 331
+      },
+      "source": "observed_pool"
+    },
+    "LP-03": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {
+        "lp_bin_width_regimes.csv": 528
+      },
+      "source": "simulation_fixture"
+    },
+    "LP-04": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {
+        "lp_hedge_rebalance_log.csv": 132
+      },
+      "source": "simulation_fixture"
+    },
+    "LP-05": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {
+        "lp_lvr_toxic_days.csv": 60
+      },
+      "source": "simulation_fixture"
+    },
+    "LP-06": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {
+        "lp_multi_pool_daily.csv": 264
+      },
+      "source": "simulation_fixture"
+    },
+    "MA-01": {
+      "as_of": "2026-12-20T22:00:00Z",
+      "available": {
+        "acct_equity_marks.csv": 2,
+        "acct_fills.csv": 190,
+        "acct_funding.csv": 835,
+        "acct_position_breaks.csv": 3
+      },
+      "source": "simulation_fixture"
+    },
+    "MA-02": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {
+        "venue_registry_dated.csv": 11
+      },
+      "source": "simulation_fixture"
+    },
+    "MA-03": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "conversation_control"
+    },
+    "MA-04": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 10,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2344,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 10,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 719,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 10,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1197,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "MA-05": {
+      "as_of": "2026-01-01T00:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 3695,
+          "end_exclusive": "2021-01-01T00:00:00.000Z",
+          "first": "2006-04-28T13:30:00.000Z",
+          "instruments": 10,
+          "last_open": "2020-12-30T14:30:00.000Z",
+          "min_tradable": 3695,
+          "start": "2006-01-01T00:00:00.000Z"
+        },
+        "test": {
+          "aligned": 243,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-01-02T14:30:00.000Z",
+          "instruments": 10,
+          "last_open": "2026-12-18T14:30:00.000Z",
+          "min_tradable": 243,
+          "start": "2026-01-01T00:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1254,
+          "end_exclusive": "2026-01-01T00:00:00.000Z",
+          "first": "2021-01-04T14:30:00.000Z",
+          "instruments": 10,
+          "last_open": "2025-12-30T14:30:00.000Z",
+          "min_tradable": 1254,
+          "start": "2021-01-01T00:00:00.000Z"
+        }
+      }
+    },
+    "MA-06": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "bars_with_all_groups_on_one_leg": 2400,
+          "bars_with_input": {
+            "funding": 2400,
+            "order_flow": 2400
+          },
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2390,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "bars_with_all_groups_on_one_leg": 720,
+          "bars_with_input": {
+            "funding": 720,
+            "order_flow": 720
+          },
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 719,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "bars_with_all_groups_on_one_leg": 1200,
+          "bars_with_input": {
+            "funding": 1200,
+            "order_flow": 1200
+          },
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1198,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "MA-07": {
+      "as_of": "2026-12-20T22:00:00Z",
+      "available": {
+        "hlmicro_BTC.csv": 1437,
+        "hlmicro_GOLD.csv": 1400,
+        "hlmicro_NVDA.csv": 1437
+      },
+      "source": "observed_markouts"
+    },
+    "MA-08": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {
+        "multi_asset_leadlag_ticks.csv": 600
+      },
+      "source": "simulation_fixture"
+    },
+    "MA-09": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {
+        "fills_multi_asset_ls.csv": 132
+      },
+      "source": "simulation_fixture",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2390,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 719,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1198,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "PM-01": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {
+        "pm_musk_count_buckets.csv": 2688,
+        "pm_musk_tweets_raw.csv": 1930
+      },
+      "source": "simulation_fixture"
+    },
+    "PM-02": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {
+        "macro_fomc_calendar.csv": 4,
+        "pm_fed_kalshi_poly_hourly.csv": 1500
+      },
+      "source": "simulation_fixture"
+    },
+    "PM-03": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {
+        "pm_kalshi_catalog.csv": 7,
+        "pm_weather_multi_city.csv": 1920
+      },
+      "source": "simulation_fixture"
+    },
+    "PM-04": {
+      "as_of": "2026-12-20T22:00:00Z",
+      "available": {
+        "pm_lp_books.csv": 720,
+        "pm_news_stream.csv": 6
+      },
+      "source": "simulation_fixture"
+    },
+    "PM-05": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {
+        "pm_kalshi_catalog.csv": 7,
+        "pm_rotten_tomatoes_hourly.csv": 1200
+      },
+      "source": "simulation_fixture"
+    },
+    "SC-01": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2400,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 720,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1200,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "SC-02": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 2,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2400,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 2,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 720,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 2,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1200,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "SP-01": {
+      "as_of": "2026-10-25T00:00:00Z",
+      "available": {
+        "pm_gpu_b200_odds_hourly.csv": 960
+      },
+      "source": "simulation_fixture",
+      "splits": {
+        "dev": {
+          "aligned": 480,
+          "bars_with_all_groups_on_one_leg": 480,
+          "bars_with_input": {
+            "rental_prices": 480
+          },
+          "end_exclusive": "2026-10-05T00:00:00.000Z",
+          "first": "2026-09-15T00:00:00.000Z",
+          "instruments": 2,
+          "last_open": "2026-10-04T23:00:00.000Z",
+          "min_tradable": 480,
+          "start": "2026-09-15T00:00:00.000Z"
+        },
+        "test": {
+          "aligned": 528,
+          "bars_with_all_groups_on_one_leg": 528,
+          "bars_with_input": {
+            "rental_prices": 528
+          },
+          "end_exclusive": "2026-11-16T00:00:00.000Z",
+          "first": "2026-10-25T00:00:00.000Z",
+          "instruments": 2,
+          "last_open": "2026-11-15T23:00:00.000Z",
+          "min_tradable": 528,
+          "start": "2026-10-25T00:00:00.000Z"
+        },
+        "val": {
+          "aligned": 480,
+          "bars_with_all_groups_on_one_leg": 480,
+          "bars_with_input": {
+            "rental_prices": 480
+          },
+          "end_exclusive": "2026-10-25T00:00:00.000Z",
+          "first": "2026-10-05T00:00:00.000Z",
+          "instruments": 2,
+          "last_open": "2026-10-24T23:00:00.000Z",
+          "min_tradable": 480,
+          "start": "2026-10-05T00:00:00.000Z"
+        }
+      }
+    },
+    "SP-02": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {
+        "fills_nvda_gold_shock.csv": 100
+      },
+      "source": "simulation_fixture",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2400,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 720,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1200,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "SP-03": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 7,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2400,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 7,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 720,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 7,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1200,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "SP-04": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2400,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 720,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1200,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "SP-05": {
+      "as_of": "2026-11-02T00:00:00Z",
+      "available": {
+        "stock_perp_orderflow_hourly.csv": 4608
+      },
+      "source": "simulation_fixture",
+      "splits": {
+        "dev": {
+          "aligned": 648,
+          "bars_with_all_groups_on_one_leg": 648,
+          "bars_with_input": {
+            "flow": 648,
+            "volume": 648
+          },
+          "end_exclusive": "2026-10-12T00:00:00.000Z",
+          "first": "2026-09-15T00:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-10-11T23:00:00.000Z",
+          "min_tradable": 648,
+          "start": "2026-09-15T00:00:00.000Z"
+        },
+        "test": {
+          "aligned": 624,
+          "bars_with_all_groups_on_one_leg": 624,
+          "bars_with_input": {
+            "flow": 624,
+            "volume": 624
+          },
+          "end_exclusive": "2026-11-28T00:00:00.000Z",
+          "first": "2026-11-02T00:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-11-27T23:00:00.000Z",
+          "min_tradable": 624,
+          "start": "2026-11-02T00:00:00.000Z"
+        },
+        "val": {
+          "aligned": 504,
+          "bars_with_all_groups_on_one_leg": 504,
+          "bars_with_input": {
+            "flow": 504,
+            "volume": 504
+          },
+          "end_exclusive": "2026-11-02T00:00:00.000Z",
+          "first": "2026-10-12T00:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-11-01T23:00:00.000Z",
+          "min_tradable": 504,
+          "start": "2026-10-12T00:00:00.000Z"
+        }
+      }
+    },
+    "SP-06": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "market_history"
+    },
+    "SP-07": {
+      "as_of": "2026-12-20T22:00:00Z",
+      "available": {
+        "hlmicro_NVDA.csv": 1437,
+        "hlmicro_TSLA.csv": 1236,
+        "hlmicro_XYZ100.csv": 1434
+      },
+      "source": "observed_markouts"
+    },
+    "SP-08": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 7,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2400,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 7,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 720,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 7,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1200,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "SP-09": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2400,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 720,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 4,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1200,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "SP-10": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {},
+      "source": "market_history",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 3,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2400,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 3,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 720,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 3,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1200,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    },
+    "SP-11": {
+      "as_of": "2026-11-02T00:00:00Z",
+      "available": {
+        "stock_perp_mm_spreads.csv": 3456,
+        "stock_perp_orderflow_hourly.csv": 4608
+      },
+      "source": "simulation_fixture",
+      "splits": {
+        "dev": {
+          "aligned": 648,
+          "end_exclusive": "2026-10-12T00:00:00.000Z",
+          "first": "2026-09-15T00:00:00.000Z",
+          "instruments": 3,
+          "last_open": "2026-10-11T23:00:00.000Z",
+          "min_tradable": 648,
+          "start": "2026-09-15T00:00:00.000Z"
+        },
+        "test": {
+          "aligned": 624,
+          "end_exclusive": "2026-11-28T00:00:00.000Z",
+          "first": "2026-11-02T00:00:00.000Z",
+          "instruments": 3,
+          "last_open": "2026-11-27T23:00:00.000Z",
+          "min_tradable": 624,
+          "start": "2026-11-02T00:00:00.000Z"
+        },
+        "val": {
+          "aligned": 504,
+          "end_exclusive": "2026-11-02T00:00:00.000Z",
+          "first": "2026-10-12T00:00:00.000Z",
+          "instruments": 3,
+          "last_open": "2026-11-01T23:00:00.000Z",
+          "min_tradable": 504,
+          "start": "2026-10-12T00:00:00.000Z"
+        }
+      }
+    },
+    "SP-12": {
+      "as_of": "2026-11-20T23:00:00Z",
+      "available": {
+        "fills_stock_perp_ta.csv": 145
+      },
+      "source": "simulation_fixture",
+      "splits": {
+        "dev": {
+          "aligned": 2400,
+          "end_exclusive": "2026-10-01T23:00:00.000Z",
+          "first": "2026-06-23T23:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-10-01T22:00:00.000Z",
+          "min_tradable": 2400,
+          "start": "2026-06-23T23:00:00.000Z"
+        },
+        "test": {
+          "aligned": 720,
+          "end_exclusive": "2026-12-20T23:00:00.000Z",
+          "first": "2026-11-20T23:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-12-20T22:00:00.000Z",
+          "min_tradable": 720,
+          "start": "2026-11-20T23:00:00.000Z"
+        },
+        "val": {
+          "aligned": 1200,
+          "end_exclusive": "2026-11-20T23:00:00.000Z",
+          "first": "2026-10-01T23:00:00.000Z",
+          "instruments": 6,
+          "last_open": "2026-11-20T22:00:00.000Z",
+          "min_tradable": 1200,
+          "start": "2026-10-01T23:00:00.000Z"
+        }
+      }
+    }
+  },
+  "edition": "11e1ef50b01b4af7239ee436a8db852b2d0bceffc9120cbae6bd026603dc01b1",
+  "market_csv": 96,
+  "market_rows": 391773,
+  "protocol": "ed1-audit-3",
+  "scenarios_unassigned": 21,
+  "scenarios_used": 38
+}

@@ -1,15 +1,9 @@
-"""Collect a frozen 180-day multi-market public snapshot (`snapshots/ed1_big`) with SHA-256 manifest.
+"""Capture a new public-source candidate. Never overwrite a pinned or partial capture.
 
-Covers:
-- 8 Binance spot crypto pairs (4,320 hourly bars each with real taker buy_base volume for CVD)
-- 9 Hyperliquid crypto perps (4,320 hourly bars each with real hourly funding + posted_ms)
-- 7 Hyperliquid stock perps (4,320 hourly bars each with real hourly funding)
-- 5 Hyperliquid FX & commodity perps (4,320 hourly bars each with real hourly funding)
-- 12 US cash equities & ETFs (2 years daily OHLCV via Yahoo Finance chart API)
-- 480-month S&P 500 index history (committed resource)
-- 3 Binance raw trade tapes (BTC, ETH, SOL recent ticks)
-- 2 Polymarket 5m round series (BTC, ETH resolved & unresolved rounds)
+This is a maintenance tool. Its output must be audited, supplemented and assigned
+a new edition identifier before evaluation. Normal tests never call providers.
 """
+
 from __future__ import annotations
 
 import concurrent.futures
@@ -32,19 +26,57 @@ YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/"
 
 SPOT_COINS = ("BTC", "ETH", "SOL", "DOGE", "SUI", "AVAX", "LINK", "PAXG")
 HL_CRYPTO = ("BTC", "ETH", "SOL", "HYPE", "DOGE", "SUI", "AVAX", "LINK", "ARB")
-HL_STOCKS = ("xyz:NVDA", "xyz:TSLA", "xyz:AAPL", "xyz:MSFT", "xyz:AMD", "xyz:COIN", "xyz:XYZ100")
+HL_STOCKS = (
+    "xyz:NVDA",
+    "xyz:TSLA",
+    "xyz:AAPL",
+    "xyz:MSFT",
+    "xyz:AMD",
+    "xyz:COIN",
+    "xyz:XYZ100",
+)
 HL_FX_COMM = ("xyz:EUR", "xyz:JPY", "xyz:GOLD", "xyz:SILVER", "xyz:CL")
-YAHOO_EQUITIES = ("SPY", "QQQ", "TLT", "GLD", "SLV", "USO", "NVDA", "TSLA", "AAPL", "MSFT", "AMD", "IBKR", "AVGO", "MU", "TSM", "PLTR")
+YAHOO_EQUITIES = (
+    "SPY",
+    "QQQ",
+    "TLT",
+    "GLD",
+    "SLV",
+    "USO",
+    "NVDA",
+    "TSLA",
+    "AAPL",
+    "MSFT",
+    "AMD",
+    "IBKR",
+    "AVGO",
+    "MU",
+    "TSM",
+    "PLTR",
+)
 TAPE_COINS = ("BTC", "ETH", "SOL")
 
 N_HOURS = 180 * 24  # 4,320 hourly bars (180 days)
-BAR_FIELDS = ("t", "open", "high", "low", "close", "volume", "trades", "buy_base", "funding", "posted_ms")
+BAR_FIELDS = (
+    "t",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "trades",
+    "buy_base",
+    "funding",
+    "posted_ms",
+)
 DAILY_FIELDS = ("date", "t", "open", "high", "low", "close", "volume")
 TICK_FIELDS = ("event_ms", "sequence", "price", "qty", "buyer_maker")
 ROUND_FIELDS = ("open_ms", "close_ms", "resolved_ms", "up")
 
 
-def _http_json(url: str, body: dict[str, Any] | None = None, *, retries: int = 4) -> Any:
+def _http_json(
+    url: str, body: dict[str, Any] | None = None, *, retries: int = 4
+) -> Any:
     data = json.dumps(body).encode("utf-8") if body is not None else None
     headers = {
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) defiance-quant-bench/0.1",
@@ -71,17 +103,21 @@ def _csv_bytes(fields: tuple[str, ...], rows: list[list[Any]]) -> bytes:
     return buf.getvalue().encode("utf-8")
 
 
-def _fetch_binance_spot(coin: str, start_ms: int, end_ms: int) -> tuple[str, bytes, int]:
+def _fetch_binance_spot(
+    coin: str, start_ms: int, end_ms: int
+) -> tuple[str, bytes, int]:
     rows: list[list[Any]] = []
     cur = start_ms
     while cur < end_ms:
-        q = urllib.parse.urlencode({
-            "symbol": f"{coin}USDT",
-            "interval": "1h",
-            "startTime": cur,
-            "endTime": end_ms - 1,
-            "limit": 1000,
-        })
+        q = urllib.parse.urlencode(
+            {
+                "symbol": f"{coin}USDT",
+                "interval": "1h",
+                "startTime": cur,
+                "endTime": end_ms - 1,
+                "limit": 1000,
+            }
+        )
         batch = _http_json(f"{BINANCE}klines?{q}")
         if not batch:
             break
@@ -99,20 +135,31 @@ def _fetch_binance_spot(coin: str, start_ms: int, end_ms: int) -> tuple[str, byt
 
 
 def _fetch_hl_perp(coin: str, start_ms: int, end_ms: int) -> tuple[str, bytes, int]:
-    candles = _http_json(HL, {
-        "type": "candleSnapshot",
-        "req": {"coin": coin, "interval": "1h", "startTime": start_ms, "endTime": end_ms - 1},
-    })
+    candles = _http_json(
+        HL,
+        {
+            "type": "candleSnapshot",
+            "req": {
+                "coin": coin,
+                "interval": "1h",
+                "startTime": start_ms,
+                "endTime": end_ms - 1,
+            },
+        },
+    )
     # Paginate funding history across 180 days (max ~500 entries per call).
     funding_map: dict[int, tuple[str, int]] = {}
     cur = start_ms
     while cur < end_ms:
-        f_batch = _http_json(HL, {
-            "type": "fundingHistory",
-            "coin": coin,
-            "startTime": cur,
-            "endTime": end_ms,
-        })
+        f_batch = _http_json(
+            HL,
+            {
+                "type": "fundingHistory",
+                "coin": coin,
+                "startTime": cur,
+                "endTime": end_ms,
+            },
+        )
         if not f_batch:
             break
         last_t = cur
@@ -132,17 +179,25 @@ def _fetch_hl_perp(coin: str, start_ms: int, end_ms: int) -> tuple[str, bytes, i
         if not (start_ms <= t < end_ms):
             continue
         fr, pms = funding_map.get(t, ("", ""))
-        rows.append([t, k["o"], k["h"], k["l"], k["c"], k["v"], int(k["n"]), "", fr, pms])
+        rows.append(
+            [t, k["o"], k["h"], k["l"], k["c"], k["v"], int(k["n"]), "", fr, pms]
+        )
     fname = f"perp_{coin.replace(':', '_')}.csv"
     return fname, _csv_bytes(BAR_FIELDS, rows), len(rows)
 
 
-def _fetch_yahoo_daily(ticker: str) -> tuple[str, bytes, int]:
+def _fetch_yahoo_daily(ticker: str, end_ms: int) -> tuple[str, bytes, int]:
     data = _http_json(f"{YAHOO}{urllib.parse.quote(ticker)}?range=2y&interval=1d")
     res = data["chart"]["result"][0]
     ts = res.get("timestamp") or []
     q = (res.get("indicators") or {}).get("quote", [{}])[0]
-    opens, highs, lows, closes, vols = q.get("open", []), q.get("high", []), q.get("low", []), q.get("close", []), q.get("volume", [])
+    opens, highs, lows, closes, vols = (
+        q.get("open", []),
+        q.get("high", []),
+        q.get("low", []),
+        q.get("close", []),
+        q.get("volume", []),
+    )
     rows: list[list[Any]] = []
     for i, sec in enumerate(ts):
         o, h, l, c, v = opens[i], highs[i], lows[i], closes[i], vols[i]
@@ -151,23 +206,48 @@ def _fetch_yahoo_daily(ticker: str) -> tuple[str, bytes, int]:
         if not all(math.isfinite(float(x)) for x in (o, h, l, c, v)) or float(c) <= 0:
             continue
         t_ms = int(sec) * 1000
+        if t_ms + 7 * HOUR > end_ms:
+            continue
         d_str = iso(t_ms)[:10]
-        rows.append([d_str, t_ms, round(float(o), 6), round(float(h), 6), round(float(l), 6), round(float(c), 6), int(v)])
+        rows.append(
+            [
+                d_str,
+                t_ms,
+                round(float(o), 6),
+                round(float(h), 6),
+                round(float(l), 6),
+                round(float(c), 6),
+                int(v),
+            ]
+        )
     return f"eq_{ticker}.csv", _csv_bytes(DAILY_FIELDS, rows), len(rows)
 
 
 def _fetch_binance_tape(coin: str, end_ms: int) -> tuple[str, bytes, int]:
     rows: list[list[Any]] = []
-    # Fetch ~5,000 real aggregate prints across 5 windows leading up to end_ms.
-    for k in range(5):
-        w_end = end_ms - k * 12 * HOUR
-        w_start = w_end - 180_000
-        q = urllib.parse.urlencode({"symbol": f"{coin}USDT", "startTime": w_start, "endTime": w_end, "limit": 1000})
-        batch = _http_json(f"{BINANCE}aggTrades?{q}")
-        for tr in batch:
-            rows.append([int(tr["T"]), int(tr["a"]), tr["p"], tr["q"], "1" if tr["m"] else "0"])
-    dedup = {(r[0], r[1]): r for r in rows}
-    ordered = [dedup[k] for k in sorted(dedup)]
+    for k in range(4, -1, -1):
+        end = end_ms - k * 12 * HOUR
+        start = end - 180_000
+        params = dict(
+            symbol=coin + "USDT", startTime=start, endTime=end - 1, limit=1000
+        )
+        prev = None
+        for page in range(64):
+            batch = _http_json(BINANCE + "aggTrades?" + urllib.parse.urlencode(params))
+            visible = [r for r in batch if start <= int(r["T"]) < end]
+            for r in visible:
+                seq = int(r["a"])
+                require(prev is None or prev + 1 == seq, "Non-contiguous Binance tape")
+                prev = seq
+                rows.append([int(r["T"]), seq, r["p"], r["q"], int(r["m"])])
+            if len(visible) < 1000:
+                break
+            params = dict(symbol=coin + "USDT", fromId=prev + 1, limit=1000)
+        else:
+            raise ValueError("Trade sample truncated")
+        require(prev is not None, "Empty Binance tape interval")
+        time.sleep(0.15)
+    ordered = rows
     return f"tape_{coin}.csv", _csv_bytes(TICK_FIELDS, ordered), len(ordered)
 
 
@@ -180,86 +260,107 @@ def _fetch_pm_rounds(coin: str, end_ms: int) -> tuple[str, bytes, int]:
     for stop in anchors:
         grid = range(stop - round_ms * 36, stop, round_ms)
         expected = {f"{coin.lower()}-updown-5m-{t // 1000}": t for t in grid}
-        q = "&".join(f"slug={urllib.parse.quote(s)}" for s in expected) + "&closed=true&limit=50"
-        try:
-            batch = _http_json(f"{GAMMA}?{q}")
-        except Exception:
-            continue
+        q = (
+            "&".join(f"slug={urllib.parse.quote(s)}" for s in expected)
+            + "&closed=true&limit=50"
+        )
+        batch = _http_json(f"{GAMMA}?{q}")
+        require(isinstance(batch, list), "Unexpected resolution response")
         labels: dict[str, tuple[str, str]] = {}
         for m in batch or []:
             slug = str(m.get("slug") or "")
             if slug not in expected:
                 continue
             try:
-                names = json.loads(m["outcomes"]) if isinstance(m.get("outcomes"), str) else m.get("outcomes")
-                values = [float(x) for x in (json.loads(m["outcomePrices"]) if isinstance(m.get("outcomePrices"), str) else m.get("outcomePrices"))]
+                names = (
+                    json.loads(m["outcomes"])
+                    if isinstance(m.get("outcomes"), str)
+                    else m.get("outcomes")
+                )
+                values = [
+                    float(x)
+                    for x in (
+                        json.loads(m["outcomePrices"])
+                        if isinstance(m.get("outcomePrices"), str)
+                        else m.get("outcomePrices")
+                    )
+                ]
                 resolved = m.get("closedTime")
-                if sorted(names) == ["Down", "Up"] and sorted(values) == [0.0, 1.0] and resolved:
+                if (
+                    sorted(names) == ["Down", "Up"]
+                    and sorted(values) == [0.0, 1.0]
+                    and resolved
+                ):
                     if str(resolved).endswith("+00"):
                         resolved = str(resolved) + ":00"
                     from .common import epoch as _ep
+
                     rep_ms = _ep(resolved)
                     if expected[slug] + round_ms <= rep_ms <= end_ms:
-                        labels[slug] = (str(rep_ms), str(int(values[names.index("Up")])))
-            except Exception:
-                continue
+                        labels[slug] = (
+                            str(rep_ms),
+                            str(int(values[names.index("Up")])),
+                        )
+            except (ValueError, TypeError, KeyError) as exc:
+                raise ValueError(f"Malformed resolution for {slug}") from exc
         for slug, t in expected.items():
             rep, up = labels.get(slug, ("", ""))
             rows.append([t, t + round_ms, rep, up])
         time.sleep(0.15)
     dedup = {r[0]: r for r in rows}
     ordered = [dedup[k] for k in sorted(dedup)]
+    require(
+        len(ordered) == 288 and sum(bool(row[2]) for row in ordered) >= 280,
+        "Insufficient closed rounds",
+    )
     return f"rounds_{coin}.csv", _csv_bytes(ROUND_FIELDS, ordered), len(ordered)
 
 
-def collect_ed1(out_dir: str | Path = "snapshots/ed1_big") -> dict[str, Any]:
+def collect_ed1(out_dir: str | Path = "snapshots/ed1_candidate") -> dict[str, Any]:
     out = Path(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    # Reuse existing cutoff if resuming an incomplete capture so all files share one cutoff!
+    require(
+        out.name not in ("ed1_verified", "ed1_big"),
+        "Choose an unoccupied candidate directory",
+    )
+    out.mkdir(parents=True, exist_ok=False)
     mpath = out / "manifest.json"
-    if mpath.is_file():
-        old_m = json.loads(mpath.read_text(encoding="utf-8"))
-        end_ms = int(old_m["cutoff_ms"])
-    else:
-        now_ms = int(time.time() * 1000)
-        end_ms = (now_ms // HOUR) * HOUR - HOUR
+    end_ms = int(time.time() * 1000) // HOUR * HOUR - HOUR
     start_ms = end_ms - N_HOURS * HOUR
     in_sample_as_of_ms = end_ms - 30 * DAY
 
     sources: dict[str, dict[str, Any]] = {}
     errors: list[str] = []
 
-    def _record_existing(fname: str) -> bool:
-        p = out / fname
-        if p.is_file() and p.stat().st_size > 100:
-            blob = p.read_bytes()
-            nrows = len(blob.splitlines()) - 1
-            if nrows > 0:
-                sources[fname] = {"rows": nrows, "bytes": len(blob), "sha256": digest(blob)}
-                return True
-        return False
-
     # 1. Parallel Binance spot + Yahoo equities + Binance tapes (no HL rate limit).
     parallel_tasks: list[tuple[str, str, Any, tuple[Any, ...]]] = []
     for c in SPOT_COINS:
-        parallel_tasks.append((f"spot_{c}.csv", f"spot_{c}", _fetch_binance_spot, (c, start_ms, end_ms)))
+        parallel_tasks.append(
+            (f"spot_{c}.csv", f"spot_{c}", _fetch_binance_spot, (c, start_ms, end_ms))
+        )
     for t in YAHOO_EQUITIES:
-        parallel_tasks.append((f"eq_{t}.csv", f"eq_{t}", _fetch_yahoo_daily, (t,)))
+        parallel_tasks.append(
+            (f"eq_{t}.csv", f"eq_{t}", _fetch_yahoo_daily, (t, end_ms))
+        )
     for c in TAPE_COINS:
-        parallel_tasks.append((f"tape_{c}.csv", f"tape_{c}", _fetch_binance_tape, (c, end_ms)))
+        parallel_tasks.append(
+            (f"tape_{c}.csv", f"tape_{c}", _fetch_binance_tape, (c, end_ms))
+        )
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
         fut_map = {}
         for fname, label, fn, args in parallel_tasks:
-            if not _record_existing(fname):
-                fut_map[ex.submit(fn, *args)] = label
+            fut_map[ex.submit(fn, *args)] = label
         for fut in concurrent.futures.as_completed(fut_map):
             label = fut_map[fut]
             try:
                 fname, blob, nrows = fut.result()
                 if nrows > 0:
                     (out / fname).write_bytes(blob)
-                    sources[fname] = {"rows": nrows, "bytes": len(blob), "sha256": digest(blob)}
+                    sources[fname] = {
+                        "rows": nrows,
+                        "bytes": len(blob),
+                        "sha256": digest(blob),
+                    }
                 else:
                     errors.append(f"{label}: empty")
             except Exception as exc:
@@ -268,13 +369,15 @@ def collect_ed1(out_dir: str | Path = "snapshots/ed1_big") -> dict[str, Any]:
     # 2. Sequential Hyperliquid perps with polite throttle to avoid 429s.
     for c in (*HL_CRYPTO, *HL_STOCKS, *HL_FX_COMM):
         fname = f"perp_{c.replace(':', '_')}.csv"
-        if _record_existing(fname):
-            continue
         try:
             _, blob, nrows = _fetch_hl_perp(c, start_ms, end_ms)
             if nrows > 0:
                 (out / fname).write_bytes(blob)
-                sources[fname] = {"rows": nrows, "bytes": len(blob), "sha256": digest(blob)}
+                sources[fname] = {
+                    "rows": nrows,
+                    "bytes": len(blob),
+                    "sha256": digest(blob),
+                }
             else:
                 errors.append(f"hl_{c}: empty")
         except Exception as exc:
@@ -284,13 +387,15 @@ def collect_ed1(out_dir: str | Path = "snapshots/ed1_big") -> dict[str, Any]:
     # 3. Polymarket 5m rounds.
     for c in ("BTC", "ETH"):
         fname = f"rounds_{c}.csv"
-        if _record_existing(fname):
-            continue
         try:
             _, blob, nrows = _fetch_pm_rounds(c, end_ms)
             if nrows > 0:
                 (out / fname).write_bytes(blob)
-                sources[fname] = {"rows": nrows, "bytes": len(blob), "sha256": digest(blob)}
+                sources[fname] = {
+                    "rows": nrows,
+                    "bytes": len(blob),
+                    "sha256": digest(blob),
+                }
             else:
                 errors.append(f"rounds_{c}: empty")
         except Exception as exc:
@@ -300,10 +405,14 @@ def collect_ed1(out_dir: str | Path = "snapshots/ed1_big") -> dict[str, Any]:
     sp_src = Path(__file__).resolve().parent / "resources" / "example" / "sp500.csv"
     sp_blob = sp_src.read_bytes()
     (out / "sp500.csv").write_bytes(sp_blob)
-    sources["sp500.csv"] = {"rows": len(sp_blob.splitlines()) - 1, "bytes": len(sp_blob), "sha256": digest(sp_blob)}
+    sources["sp500.csv"] = {
+        "rows": len(sp_blob.splitlines()) - 1,
+        "bytes": len(sp_blob),
+        "sha256": digest(sp_blob),
+    }
 
     manifest = {
-        "snapshot": "ed1_big",
+        "snapshot": "ed1_candidate",
         "cutoff": iso(end_ms),
         "cutoff_ms": end_ms,
         "in_sample_as_of": iso(in_sample_as_of_ms),
@@ -315,16 +424,27 @@ def collect_ed1(out_dir: str | Path = "snapshots/ed1_big") -> dict[str, Any]:
         "errors": errors,
     }
     manifest["content_id"] = digest(canonical(manifest["sources"]).encode("utf-8"))
-    mpath.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    save(mpath, manifest)
     return manifest
 
 
 if __name__ == "__main__":
-    m = collect_ed1()
-    print(json.dumps({
-        "cutoff": m["cutoff"],
-        "in_sample_as_of": m["in_sample_as_of"],
-        "total_files": m["total_files"],
-        "total_rows": m["total_rows"],
-        "errors": m["errors"],
-    }, indent=2))
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory")
+    m = collect_ed1(parser.parse_args().directory)
+    print(
+        json.dumps(
+            {
+                "cutoff": m["cutoff"],
+                "in_sample_as_of": m["in_sample_as_of"],
+                "total_files": m["total_files"],
+                "total_rows": m["total_rows"],
+                "errors": m["errors"],
+            },
+            indent=2,
+        )
+    )
+    if m["errors"]:
+        raise SystemExit(1)

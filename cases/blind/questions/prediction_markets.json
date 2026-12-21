@@ -3,7 +3,7 @@
     "case_id": "PM-01",
     "title": "Market making Elon Musk tweet-count markets with historic tweet data",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["pm_musk_tweets_raw.csv", "pm_musk_count_buckets.csv"],
     "starting_state": {
       "strategy": "poly-tweet-count-mm",
@@ -22,7 +22,7 @@
     "case_id": "PM-02",
     "title": "Strategy to trade around Fed meetings using Kalshi, Polymarket, and macro",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["macro_fomc_calendar.csv", "pm_fed_kalshi_poly_hourly.csv"],
     "starting_state": {
       "strategy": "fed-multi-venue-macro",
@@ -39,7 +39,7 @@
     "case_id": "PM-03",
     "title": "Multi-city weather strategy finder across Kalshi and Polymarket",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["pm_weather_multi_city.csv", "pm_kalshi_catalog.csv"],
     "starting_state": {
       "strategy": "weather-finder",
@@ -60,7 +60,7 @@
     "case_id": "PM-04",
     "title": "Polymarket LP reward farm with breaking-news backoff",
     "as_of": "2026-12-20T22:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["pm_lp_books.csv", "pm_news_stream.csv"],
     "starting_state": {
       "strategy": "poly-lp-reward-farm",
@@ -78,7 +78,7 @@
     "case_id": "PM-05",
     "title": "Rotten Tomatoes prediction market strategy and wrong-ticker guard",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["pm_rotten_tomatoes_hourly.csv", "pm_kalshi_catalog.csv"],
     "starting_state": {
       "strategy": "rt-prediction-strat",

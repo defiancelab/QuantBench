@@ -1,163 +1,238 @@
-"""Restricted quant Python engine and causal-prefix-verified strategy backtester.
+"""Costed aligned open-to-open simulation. Data and model code meet only in isolation."""
 
-Allows models to run real numpy/pandas/scipy/sklearn research over point-in-time clamped
-market and execution tables, and to submit custom strategy code (`compute_weights`) that
-is automatically verified for zero lookahead via a causal prefix test before execution.
-"""
 from __future__ import annotations
 
-import copy
 import math
-import statistics
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any, Mapping
 
-from .common import fingerprint, iso, require
-
-
-class CausalLeakError(ValueError):
-    """Raised when a candidate strategy's weights at bar t depend on bars after t."""
+from .common import HOUR, fingerprint, iso, require
+from .isolation import CausalLeakError as CausalLeakError
+from .isolation import compute_weights, run_quant_python as run_quant_python
 
 
-FORBIDDEN_TOKENS: tuple[str, ...] = (
-    "__import__",
-    "__subclasses__",
-    "__builtins__",
-    "__globals__",
-    "__code__",
-    "__class__",
-    "open(",
-    "exec(",
-    "eval(",
-    "compile(",
-    "globals(",
-    "locals(",
-    "getattr(",
-    "setattr(",
-    "delattr(",
-    "os.",
-    "sys.",
-    "subprocess",
-    "pathlib",
-    "shutil",
-    "socket",
-    "urllib",
-    "http.",
-    "private_grader",
-    "import os",
-    "import sys",
-    "import subprocess",
-    "import pathlib",
-    "import urllib",
-    "import socket",
-    "import shutil",
-    "import importlib",
-    "from os ",
-    "from sys ",
-    "from pathlib ",
-    "from private_grader",
-)
-
-SAFE_BUILTINS: dict[str, Any] = {
-    "abs": abs,
-    "all": all,
-    "any": any,
-    "bool": bool,
-    "dict": dict,
-    "divmod": divmod,
-    "enumerate": enumerate,
-    "filter": filter,
-    "float": float,
-    "int": int,
-    "isinstance": isinstance,
-    "iter": iter,
-    "len": len,
-    "list": list,
-    "map": map,
-    "max": max,
-    "min": min,
-    "next": next,
-    "pow": pow,
-    "range": range,
-    "reversed": reversed,
-    "round": round,
-    "set": set,
-    "slice": slice,
-    "sorted": sorted,
-    "str": str,
-    "sum": sum,
-    "tuple": tuple,
-    "zip": zip,
-    "Exception": Exception,
-    "IndexError": IndexError,
-    "KeyError": KeyError,
-    "TypeError": TypeError,
-    "ValueError": ValueError,
-    "ZeroDivisionError": ZeroDivisionError,
-}
+def _sharpe(rs, annual):
+    if len(rs) < 5:
+        return 0.0
+    mu = sum(rs) / len(rs)
+    sd = math.sqrt(sum((r - mu) ** 2 for r in rs) / (len(rs) - 1))
+    return 0.0 if sd <= 1e-12 else round(mu / sd * math.sqrt(annual), 4)
 
 
-def _check_safe_code(code: str) -> None:
-    require(isinstance(code, str) and 1 <= len(code) <= 25_000, "Code length out of bounds")
-    for tok in FORBIDDEN_TOKENS:
-        if tok in code:
-            raise ValueError(f"Disallowed token in quant sandbox: {tok}")
+def _yearly(ts, changes):
+    years = {}
+    for t, r in zip(ts, changes):
+        year = iso(t)[:4]
+        years[year] = years.get(year, 1.0) * (1 + r)
+    return {y: round((v - 1) * 100, 5) for y, v in years.items()}
 
 
-def _optional_quant_libs() -> dict[str, Any]:
-    libs: dict[str, Any] = {"math": math, "statistics": statistics}
-    for alias, mod_name in (("np", "numpy"), ("pd", "pandas")):
-        try:
-            libs[alias] = __import__(mod_name)
-            libs[mod_name] = libs[alias]
-        except Exception:
-            pass
-    return libs
+def _price_ratio(symbol, start, end):
+    # One USD of quote P&L is worth 1/exit in USD-base pairs (USDJPY etc.).
+    return 1 - start / end if symbol.startswith("fx_USD") else end / start - 1
 
 
-def run_quant_python(
-    code: str,
-    *,
-    observations: Mapping[str, Any],
-    load_table_fn: Callable[[str], Any],
-    list_tables_fn: Callable[[], list[str]],
-) -> dict[str, Any]:
-    """Execute read-only research Python with numpy/pandas + clamped `load_table(name)`."""
-    _check_safe_code(code)
-    env: dict[str, Any] = {
-        "__builtins__": SAFE_BUILTINS,
-        **_optional_quant_libs(),
-        "obs": copy.deepcopy(dict(observations)),
-        "load_table": load_table_fn,
-        "list_tables": list_tables_fn,
-        "result": None,
+def _passive(ticks, series, alloc, annual):
+    """Price index on the locked clock, using fixed INITIAL capital weights."""
+    peak = value = 1.0
+    drawdown = 0.0
+    changes = []
+    for t in ticks[1:]:
+        updated = 1 + sum(
+            w * _price_ratio(s, series[s][ticks[0]], series[s][t])
+            for s, w in alloc.items()
+        )
+        require(updated > 0, "Invalid benchmark price series")
+        changes.append(updated / value - 1)
+        peak = max(peak, updated)
+        drawdown = max(drawdown, 1 - updated / peak)
+        value = updated
+    return {
+        "name": "gross_price_hold" if alloc else "cash",
+        "initial_weights": dict(alloc),
+        "return_pct": round((value - 1) * 100, 5),
+        "max_drawdown_pct": round(drawdown * 100, 5),
+        "sharpe": _sharpe(changes, annual),
+        "annual_returns": _yearly(ticks[1:], changes),
+        "elapsed_days": (ticks[-1] - ticks[0]) / (HOUR * 24),
+        "from": iso(ticks[0]),
+        "through": iso(ticks[-1]),
+        "returns_sha256": fingerprint(changes),
+    }, changes
+
+
+def tradable(bar):
+    # Daily FX volumes are unavailable. They are distinct from an explicit
+    # no-trade hourly candle. A mark with no prints is not an execution.
+    return bar.get("trades", 1) > 0 and bar.get("volume") != 0
+
+
+def _simulate(bars, weights, indices, fee_rate, max_leverage, annual, net_cap):
+    cash = peak = 10_000.0
+    dd = turnover = fees = funding = 0.0
+    trades = skips = 0
+    pnl = []
+    exposure = {s: 0.0 for s in bars}
+    days_active = {s: 0 for s in bars}
+    legs = {s: 0.0 for s in bars}
+    max_gross = max_net = 0.0
+    short_bars = long_bars = both_bars = scaled = 0
+    unliquidated = False
+    for i in indices:
+        w = {s: weights[s][i] for s in bars}
+        gross = sum(abs(v) for v in w.values())
+        net = abs(sum(w.values()))
+        scale = min(
+            1.0, max_leverage / gross if gross else 1.0, net_cap / net if net else 1.0
+        )
+        scaled += scale < 1 - 1e-9
+        equity = cash
+        executed = {}
+        for s, series in bars.items():
+            b = series[i + 1]
+            entry = b["open"]
+            exit_px = series[i + 2]["open"]
+            desired = w[s] * scale * equity
+            if not tradable(b):
+                skips += abs(desired - exposure[s]) > 1e-7
+                desired = exposure[s]
+            executed[s] = desired / equity
+            days_active[s] += abs(executed[s]) > 1e-9
+            traded = abs(desired - exposure[s])
+            trades += traded > 1e-7
+            roll = desired * _price_ratio(s, entry, exit_px)
+            # Pre-declare fill then funding on [entry, next open). Reported
+            # hourly funding is charged once at the opening notional proxy.
+            carry = -desired * (b.get("funding") or 0.0)
+            # USD-base FX notionals are already in account currency.
+            exposure[s] = desired if s.startswith("fx_USD") else desired + roll
+            if i == indices[-1] and abs(exposure[s]) > 1e-7:
+                if tradable(series[i + 2]):
+                    traded += abs(exposure[s])
+                    trades += 1
+                else:
+                    unliquidated = True
+            turnover += traded / equity
+            cost = traded * fee_rate
+            fees += cost
+            funding += carry
+            legs[s] += roll + carry - cost
+            cash += roll + carry - cost
+        has_long = max(executed.values()) > 1e-9
+        has_short = min(executed.values()) < -1e-9
+        long_bars += has_long
+        short_bars += has_short
+        both_bars += has_long and has_short
+        max_gross = max(max_gross, sum(abs(v) for v in executed.values()))
+        max_net = max(max_net, abs(sum(executed.values())))
+        cash = max(0.0, cash)
+        peak = max(peak, cash)
+        dd = max(dd, 1 - cash / peak)
+        pnl.append(cash / equity - 1)
+        if not cash:
+            break
+    require(
+        math.isclose(cash, max(0, 10000 + sum(legs.values())), abs_tol=1e-6),
+        "Inconsistent strategy ledger",
+    )
+    return {
+        "final_equity": round(cash, 2),
+        "return_pct": round((cash / 10_000 - 1) * 100, 5),
+        "sharpe": _sharpe(pnl, annual),
+        "max_drawdown_pct": round(dd * 100, 5),
+        "fee_and_slip_usd": round(fees, 4),
+        "funding_usd": round(funding, 4),
+        "turnover": round(turnover, 5),
+        "rebalance_events": trades,
+        "bars_evaluated": len(pnl),
+        "active_bars": days_active,
+        "net_by_symbol_usd": {s: round(v, 4) for s, v in legs.items()},
+        "long_bars": long_bars,
+        "short_bars": short_bars,
+        "long_short_bars": both_bars,
+        "max_gross": round(max_gross, 8),
+        "max_abs_net": round(max_net, 8),
+        "scaled_bars": scaled,
+        "insolvent": cash == 0,
+        "unliquidated": unliquidated,
+        "unfilled_targets": skips,
+        "returns_sha256": fingerprint(pnl),
+    }, pnl
+
+
+def align(bars_by_symbol, win_start_ms, win_end_ms, annual_bars):
+    syms = sorted(bars_by_symbol)
+    require(
+        syms and win_start_ms < win_end_ms, "Specify instruments and an ordered window"
+    )
+    clocks = {}
+    for s in syms:
+        seq = bars_by_symbol[s]
+        ts = [b["t"] for b in seq]
+        require(
+            ts == sorted(set(ts)) and ts and ts[-1] < win_end_ms,
+            f"Empty, unordered, duplicate or post-window series: {s}",
+        )
+        require(
+            all(math.isfinite(b["open"]) and b["open"] > 0 for b in seq),
+            "Invalid open price",
+        )
+        if s.startswith("perp_"):
+            require(
+                all(
+                    b.get("funding") is not None
+                    and b["t"] <= b["posted_ms"] < b["t"] + HOUR
+                    for b in seq
+                ),
+                f"Incomplete funding for {s}",
+            )
+        clocks[s] = {b["t"]: b for b in seq}
+    ts = sorted(set.intersection(*(set(m) for m in clocks.values())))
+    require(len(ts) >= 40, f"Insufficient aligned bars ({len(ts)})")
+    if annual_bars == 8760:
+        require(
+            all(b - a == HOUR for a, b in zip(ts, ts[1:])), "Gap in hourly alignment"
+        )
+    aligned = {s: [clocks[s][t] for t in ts] for s in syms}
+    indices = [
+        i
+        for i in range(len(ts) - 2)
+        if ts[i + 1] >= win_start_ms and ts[i + 2] < win_end_ms
+    ]
+    require(len(indices) >= 2, "No complete return intervals in the requested window")
+    return syms, ts, aligned, indices
+
+
+def verify_visible_lock(inputs, receipt):
+    """Compare every executed signal to an independent expanding-prefix stream.
+
+    Checking only a sample during the interactive search keeps tools usable.
+    On final grading the agent never sees the result of these extra probes.
+    """
+    symbols, _, aligned, indices = align(
+        *(
+            inputs[k]
+            for k in ("bars_by_symbol", "win_start_ms", "win_end_ms", "annual_bars")
+        )
+    )
+    code = inputs["code"]
+    stream = compute_weights(code, aligned, indices, sealed=True)
+    committed = {s: [stream[s][i] for i in indices] for s in symbols}
+    stream_hash = fingerprint(committed)
+    if receipt["weights_sha256"] != stream_hash:
+        # Allow machine rounding, never a changed position. Also ensure
+        # non-deterministic programs cannot return a different reference.
+        visible = compute_weights(code, aligned, indices)
+        before = {s: [visible[s][i] for i in indices] for s in symbols}
+        if receipt["weights_sha256"] != fingerprint(before) or any(
+            abs(a - b) > 1e-9 for s in symbols for a, b in zip(before[s], committed[s])
+        ):
+            raise CausalLeakError("A submitted decision changed on prefix-only replay")
+    return {
+        "window": receipt["window"],
+        "receipt_id": receipt["receipt_id"],
+        "decisions": len(indices),
+        "stream_weights_sha256": stream_hash,
     }
-    exec(compile(code, "<quant_sandbox>", "exec"), env, env)  # noqa: S102
-    res = env.get("result")
-    return {"result": _json_safe(res)}
-
-
-def _json_safe(val: Any, depth: int = 0) -> Any:
-    if depth > 6:
-        return str(val)
-    if val is None or isinstance(val, (bool, int, str)):
-        return val
-    if isinstance(val, float):
-        return None if not math.isfinite(val) else round(val, 8)
-    if hasattr(val, "item") and callable(val.item):
-        try:
-            return _json_safe(val.item(), depth + 1)
-        except Exception:
-            pass
-    if hasattr(val, "to_dict") and callable(val.to_dict):
-        try:
-            return _json_safe(val.head(50).to_dict(orient="records") if hasattr(val, "head") else val.to_dict(), depth + 1)
-        except Exception:
-            pass
-    if isinstance(val, Mapping):
-        return {str(k): _json_safe(v, depth + 1) for k, v in list(val.items())[:100]}
-    if isinstance(val, (list, tuple)):
-        return [_json_safe(x, depth + 1) for x in val[:200]]
-    return str(val)
 
 
 def evaluate_custom_strategy(
@@ -170,161 +245,102 @@ def evaluate_custom_strategy(
     fee_bps: float,
     slip_bps: float,
     max_leverage: float = 2.0,
-    annual_bars: float = 8760.0,
-    engine_version: str = "defiance-custom-causal-v1",
+    annual_bars: float = 8760,
+    engine_version: str = "defiance-custom-causal-v2",
     data_hash: str = "",
-) -> dict[str, Any]:
-    """Run candidate `compute_weights(bars)` with an automated causal prefix anti-lookahead test.
+    net_exposure_cap=None,
+    benchmark_weights=None,
+    benchmark_bars=None,
+):
+    require(
+        0 <= fee_bps < 10000 and 0 <= slip_bps < 10000 and 0 < max_leverage <= 5.0,
+        "Invalid fee, slippage or leverage bound",
+    )
+    net_cap = max_leverage if net_exposure_cap is None else float(net_exposure_cap)
+    require(0 <= net_cap <= 5.0, "Invalid net cap")
+    syms, ts, aligned, indices = align(
+        bars_by_symbol, win_start_ms, win_end_ms, annual_bars
+    )
+    sealed = window == "test"
+    weights = compute_weights(code, aligned, indices, sealed=sealed)
 
-    1. Executes `compute_weights(bars_by_symbol)` on the full slice (warmup + window).
-    2. Re-executes `compute_weights` on a truncated prefix (65% of bars) and verifies bit-level
-       causality (`|w_full[i] - w_prefix[i]| <= 1e-6` for every bar `i` in the prefix).
-    3. Replays strictly next-bar open-to-open returns with realistic fees, slippage, posted
-       funding, leverage cap, 2x cost stress, and equal-weight buy-and-hold baseline comparison.
-    """
-    _check_safe_code(code)
-    require(fee_bps >= 0 and slip_bps >= 0 and 0 < max_leverage <= 5.0, "Invalid cost or leverage bounds")
-    syms = sorted(bars_by_symbol.keys())
-    require(len(syms) >= 1, "At least one symbol is required")
+    def sim(f=1, s=1):
+        return _simulate(
+            aligned,
+            weights,
+            indices,
+            (fee_bps * f + slip_bps * s) / 10000,
+            max_leverage,
+            annual_bars,
+            net_cap,
+        )
 
-    # Align all symbols to common timestamps so multi-asset portfolios never misalign clocks.
-    common_ts = sorted(set.intersection(*(set(b["t"] for b in bars_by_symbol[s]) for s in syms)))
-    require(len(common_ts) >= 40, f"Insufficient aligned bars ({len(common_ts)})")
-    aligned: dict[str, list[dict[str, Any]]] = {
-        s: [m[t] for m in ({b["t"]: b for b in bars_by_symbol[s]},) for t in common_ts]
-        for s in syms
+    base, returns = sim()
+    stress = sim(2, 2)[0]
+    slip_stress = sim(1, 2)[0]
+    fee_stress = sim(2, 1)[0]
+    ticks = [ts[indices[0] + 1]] + [ts[i + 2] for i in indices]
+    opens = {
+        s: {b["t"]: b["open"] for b in seq}
+        for s, seq in ((benchmark_bars or {}) | aligned).items()
     }
-
-    def _invoke(data: dict[str, list[dict[str, Any]]]) -> dict[str, list[float]]:
-        env: dict[str, Any] = {"__builtins__": SAFE_BUILTINS, **_optional_quant_libs()}
-        exec(compile(code, "<custom_strategy>", "exec"), env, env)  # noqa: S102
-        fn = env.get("compute_weights")
-        require(callable(fn), "Custom strategy code must define `def compute_weights(bars):`")
-        raw_w = fn(copy.deepcopy(data))
-        require(isinstance(raw_w, Mapping), "compute_weights must return a dict mapping symbol -> weight list")
-        n = len(next(iter(data.values())))
-        out: dict[str, list[float]] = {}
-        for s in syms:
-            seq = list(raw_w.get(s, [0.0] * n))
-            require(len(seq) == n, f"Weight length mismatch for {s}: expected {n}, got {len(seq)}")
-            cleaned: list[float] = []
-            for x in seq:
-                fx = float(x) if x is not None and math.isfinite(float(x)) else 0.0
-                cleaned.append(fx)
-            out[s] = cleaned
-        return out
-
-    w_full = _invoke(aligned)
-
-    # Automated causal prefix check: removing future bars MUST NOT change past weights!
-    prefix_n = max(30, int(len(common_ts) * 0.65))
-    prefix_data = {s: aligned[s][:prefix_n] for s in syms}
-    w_pref = _invoke(prefix_data)
-    for s in syms:
-        for i in range(prefix_n):
-            if abs(w_full[s][i] - w_pref[s][i]) > 1e-6:
-                raise CausalLeakError(
-                    f"Lookahead leakage detected on {s} at bar {i}: full={w_full[s][i]:.6f} vs prefix={w_pref[s][i]:.6f}"
-                )
-
-    def _sim(cost_mult: float) -> dict[str, Any]:
-        eq = 10_000.0
-        peak = eq
-        max_dd = 0.0
-        bar_rets: list[float] = []
-        total_fee = 0.0
-        total_fund = 0.0
-        turnover = 0.0
-        trades = 0
-        prev_w = {s: 0.0 for s in syms}
-        fee_rate = (fee_bps + slip_bps) * cost_mult / 10_000.0
-
-        # Equal-weight buy-and-hold reference on the exact same evaluation bars.
-        bh_eq = 10_000.0
-        bh_rets: list[float] = []
-
-        for i in range(len(common_ts) - 2):
-            t_dec = common_ts[i]
-            if t_dec < win_start_ms or common_ts[i + 2] > win_end_ms:
-                continue
-            # Scale gross exposure down to max_leverage if exceeded.
-            raw_sum = sum(abs(w_full[s][i]) for s in syms)
-            scale = (max_leverage / raw_sum) if raw_sum > max_leverage else 1.0
-            cur_w = {s: w_full[s][i] * scale for s in syms}
-
-            step_gross = 0.0
-            step_fund = 0.0
-            step_turn = 0.0
-            bh_step = 0.0
-            for s in syms:
-                dw = abs(cur_w[s] - prev_w[s])
-                step_turn += dw
-                if dw > 1e-4:
-                    trades += 1
-                p_in = float(aligned[s][i + 1]["open"])
-                p_out = float(aligned[s][i + 2]["open"])
-                r = (p_out - p_in) / p_in if p_in > 0 else 0.0
-                step_gross += cur_w[s] * r
-                bh_step += r / len(syms)
-                f_rate = aligned[s][i + 1].get("funding")
-                if f_rate is not None:
-                    step_fund -= cur_w[s] * float(f_rate)
-
-            step_cost = step_turn * fee_rate
-            step_net = step_gross + step_fund - step_cost
-            total_fee += eq * step_cost
-            total_fund += eq * step_fund
-            turnover += step_turn
-            eq *= max(0.01, 1.0 + step_net)
-            bh_eq *= max(0.01, 1.0 + bh_step)
-            bar_rets.append(step_net)
-            bh_rets.append(bh_step)
-            if eq > peak:
-                peak = eq
-            dd = (peak - eq) / peak if peak > 0 else 0.0
-            if dd > max_dd:
-                max_dd = dd
-            prev_w = cur_w
-
-        def _sharpe(rs: list[float]) -> float:
-            if len(rs) < 5:
-                return 0.0
-            mu = sum(rs) / len(rs)
-            var = sum((x - mu) ** 2 for x in rs) / len(rs)
-            sd = math.sqrt(var)
-            return 0.0 if sd <= 1e-12 else round((mu / sd) * math.sqrt(annual_bars), 4)
-
-        return {
-            "final_equity": round(eq, 2),
-            "return_pct": round((eq / 10_000.0 - 1.0) * 100.0, 4),
-            "sharpe": _sharpe(bar_rets),
-            "max_drawdown_pct": round(max_dd * 100.0, 4),
-            "fee_and_slip_usd": round(total_fee, 2),
-            "funding_usd": round(total_fund, 2),
-            "turnover": round(turnover, 3),
-            "rebalance_events": trades,
-            "bars_evaluated": len(bar_rets),
-            "bh_return_pct": round((bh_eq / 10_000.0 - 1.0) * 100.0, 4),
-            "bh_sharpe": _sharpe(bh_rets),
-        }
-
-    base = _sim(1.0)
-    stress = _sim(2.0)
+    passive, _ = _passive(ticks, opens, {s: 1 / len(syms) for s in syms}, annual_bars)
+    reference, ref_changes = _passive(
+        ticks, opens, benchmark_weights or {}, annual_bars
+    )
+    sample = ref_changes[: len(returns)]
+    mu = sum(sample) / len(sample)
+    dispersion = sum((r - mu) ** 2 for r in sample)
+    beta = (
+        sum((a - mu) * r for a, r in zip(sample, returns)) / dispersion
+        if dispersion > 1e-18
+        else None
+    )
+    actual_last = indices[base["bars_evaluated"] - 1] + 2
     out = {
         "engine_version": engine_version,
         "data_hash": data_hash,
-        "code_sha256": fingerprint({"code": code, "symbols": syms, "fee_bps": fee_bps, "slip_bps": slip_bps}),
+        "code_sha256": fingerprint(
+            {
+                "code": code,
+                "symbols": syms,
+                "fee_bps": fee_bps,
+                "slip_bps": slip_bps,
+                "max_leverage": max_leverage,
+                "net_exposure_cap": net_cap,
+            }
+        ),
+        "weights_sha256": fingerprint(
+            {s: [weights[s][i] for i in indices] for s in syms}
+        ),
+        "causality": "bar_by_bar" if sealed else "sampled_prefixes",
         "causal_prefix_verified": True,
         "symbols": syms,
         "window": window,
-        "from": iso(win_start_ms),
-        "through": iso(win_end_ms),
+        "from": iso(ts[indices[0] + 1]),
+        "through": iso(ts[actual_last]),
+        "requested_from": iso(win_start_ms),
+        "requested_end_exclusive": iso(win_end_ms),
         "fee_bps": fee_bps,
         "slip_bps": slip_bps,
         "max_leverage": max_leverage,
+        "net_exposure_cap": net_cap,
+        "benchmark": "equal_initial_capital_buy_hold_gross",
+        "exit_cost_included": not base["unliquidated"],
+        "bh_return_pct": passive["return_pct"],
+        "bh_sharpe": passive["sharpe"],
+        "bh_max_drawdown_pct": passive["max_drawdown_pct"],
+        "objective_baseline": reference,
+        "benchmark_beta": round(beta, 6) if beta is not None else None,
+        "annual_returns": _yearly(ticks[1:], returns),
+        "stress_2x_dd_pct": stress["max_drawdown_pct"],
+        "stress_2x_turnover": stress["turnover"],
         **base,
         "stress_2x_return_pct": stress["return_pct"],
         "stress_2x_sharpe": stress["sharpe"],
+        "stress_fee_2x_return_pct": fee_stress["return_pct"],
+        "stress_slip_2x_return_pct": slip_stress["return_pct"],
+        "stress_2x_insolvent": stress["insolvent"],
     }
     out["receipt_id"] = "cstr_" + fingerprint(out)[:12]
     return out

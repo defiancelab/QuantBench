@@ -3,7 +3,7 @@
     "case_id": "FX-01",
     "title": "Causal EUR and JPY perp statistical forecast strategy",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "hyperliquid",
       "universe": ["perp_xyz_EUR.csv", "perp_xyz_JPY.csv"],
@@ -22,7 +22,7 @@
     "case_id": "FX-02",
     "title": "Equal-risk FX carry sizing and resize edit",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "kind": "fx_equal_risk_carry",
       "pairs": ["perp_xyz_EUR.csv", "perp_xyz_JPY.csv"]
@@ -42,7 +42,7 @@
     "case_id": "FX-03",
     "title": "JPY perp funding carry drag diagnosis",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "hyperliquid",
       "asset": "perp_xyz_JPY.csv",
@@ -58,8 +58,8 @@
   {
     "case_id": "FX-04",
     "title": "Multi-currency G6 forex macro trend and rotation strategy",
-    "as_of": "2025-12-31T23:59:59Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "fx_spot",
       "universe": ["fx_EURUSD.csv", "fx_USDJPY.csv", "fx_GBPUSD.csv", "fx_AUDUSD.csv", "fx_USDCAD.csv", "fx_USDCHF.csv"],
@@ -77,8 +77,8 @@
   {
     "case_id": "FX-05",
     "title": "G6 forex volatility-compression breakout and TA strategy",
-    "as_of": "2025-12-31T23:59:59Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "fx_spot",
       "universe": ["fx_EURUSD.csv", "fx_USDJPY.csv", "fx_GBPUSD.csv", "fx_AUDUSD.csv"],
@@ -97,7 +97,7 @@
     "case_id": "FX-06",
     "title": "EUR vs JPY cross-currency relative-value strategy and risk edit",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "hyperliquid",
       "universe": ["perp_xyz_EUR.csv", "perp_xyz_JPY.csv"],

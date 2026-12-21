@@ -1,6 +1,6 @@
 # Coverage Matrix
 
-Edition 1 holds 70 research cases across 9 markets and 100 isolated parsing questions in 10 batches of 10 (`PB-01` through `PB-10`). Every skill, strategy style, and market cell is covered and verified against both gold references and broken negative controls.
+Edition 1 holds 70 research cases across 9 markets and 100 isolated parsing questions in 10 batches of 10 (`PB-01` through `PB-10`). Each axis has coverage. Cell sizes are uneven. Of 70 families, 49 have one turn, 18 have two, one has three, one has ten and one has twelve. The total is 110 research turns. [Question index](QUESTIONS.md) · [Data download](../data/README.md).
 
 ## Research cases by market (70 total)
 
@@ -29,6 +29,27 @@ Edition 1 holds 70 research cases across 9 markets and 100 isolated parsing ques
 | | | | `stat_ml` | 10% | 7 |
 | | | | `simple_ta` | 10% | 10 |
 
+The five skills determine the primary score. The strategy weights produce a separate research sensitivity score only when all 70 families are present. They do not change the headline.
+
 ## Isolated parsing bank (100 questions in 10 batches of 10)
 
-All 100 parsing prompts (`P001` through `P100`) live in `cases/blind/questions/parsing.json` across 10 themed batches (`PB-01` through `PB-10`), built from real failure logs in `GLM-PARSING-BENCHMARK-QUERIES-2026-12-20.md`, `BENCHMARK-FAILURE-REGISTRY-2026-12-20.md`, `CRYPTO-WAVE2-ROUNDS7-10-REPORT.md`, `CSQ-FAILURE-LOG-AND-CONVERGENCE-REPORT.md`, and `DEE-8H-REVIEW-2026-12-20/grader/latest-errors.jsonl`.
+The 100 prompts are curated variations, including ambiguous, corrective and multilingual requests, informed by prior research and failure patterns. Counts describe this bank, not the prevalence of errors in customer traffic. The model sees the [neutral request schema](../defiance_quant_bench/parsing.py) and no tools.
+
+## Evidence by task
+
+[Machine-readable coverage](../data/coverage.json) records visible counts, clock boundaries, full-universe alignment and source coverage. A case that uses a simulated scenario is grouped as mixed even when the replay prices are historical. Each family appears once in the table.
+
+| Evidence | Number | Case IDs |
+| --- | ---: | --- |
+| Market candles, forward replay | 29 | `CE-01`, `CE-06`, `CE-07`, `CE-08`, `CE-09`, `CE-10`, `CM-01`, `CM-05`, `CM-06`, `CP-01`, `CP-02`, `CP-09`, `CP-10`, `CP-11`, `FX-01`, `FX-02`, `FX-04`, `FX-05`, `FX-06`, `MA-04`, `MA-05`, `MA-06`, `SC-01`, `SC-02`, `SP-03`, `SP-04`, `SP-08`, `SP-09`, `SP-10` |
+| Lighter L2, forward replay | 1 | `CP-03` |
+| Scenario plus forward market replay | 9 | `CE-03`, `CP-06`, `CP-12`, `MA-09`, `SP-01`, `SP-02`, `SP-05`, `SP-11`, `SP-12` |
+| Scenario or mixed diagnosis and design | 20 | `CE-02`, `CE-04`, `CM-03`, `CP-04`, `CP-05`, `CP-07`, `CP-08`, `LP-01`, `LP-03`, `LP-04`, `LP-05`, `LP-06`, `MA-01`, `MA-02`, `MA-08`, `PM-01`, `PM-02`, `PM-03`, `PM-04`, `PM-05` |
+| Market history for diagnosis | 3 | `CE-05`, `FX-03`, `SP-06` |
+| Observed trade and quote diagnostics | 5 | `CM-04`, `CP-13`, `CP-14`, `MA-07`, `SP-07` |
+| Observed pool aggregates | 1 | `LP-02` |
+| Memory controls | 2 | `CM-02`, `MA-03` |
+
+## Supplemental field test
+
+`PM-X1` adds three turns against observed BTC and ETH five-minute contracts. Use `--preset pm-books` to run it separately. The five prediction-market tasks in the fixed panel use simulated scenario inputs. A pass on those tasks alone cannot establish fill quality in a recorded market.

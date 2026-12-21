@@ -1,6 +1,6 @@
 # Blind Runtime Inputs
 
-Everything under `cases/blind/` is safe to mount inside a contestant runtime environment. No answer keys, rubrics, expected action labels, or sealed test slices live here.
+This package is for the controller. Deliver only the current question and time-filtered tool results to the contestant. A full directory mount would expose later turns and unfiltered fixture rows.
 
 ## Questions (`cases/blind/questions/`)
 
@@ -17,8 +17,4 @@ Everything under `cases/blind/` is safe to mount inside a contestant runtime env
 
 ## Raw tables (`cases/blind/raw_tables/`)
 
-58 raw operational, per-fill, market-making, HFT, LP, and alternative-data CSV files (75,475 rows) plus the intern S&P 500 pipeline text file. Models discover tables through `get_catalog` and inspect them via `load_table(name)` inside the Python sandbox. Any CSV containing a `t_ms` column is clamped to `t_ms <= as_of`.
-
-## Excluded artifacts
-
-Grading rubrics, expected metrics, turn mutation guards, sealed unseen windows, and reference adapters live strictly under `private_grader/`. Automated AST and token tests in `tests/test_defiance_quant_bench.py` enforce this boundary.
+58 simulated CSVs and one text exercise. The controller uses [availability rules](../../defiance_quant_bench/evidence.py) when serving a table. An input file may include labels that are hidden at the research clock. Optional `PM-X1` lives in [extensions.py](extensions.py) and uses the separate [operator dataset](../../data/README.md).

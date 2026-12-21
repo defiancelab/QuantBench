@@ -9,13 +9,13 @@ Use this skill when taking Defiance Quant Bench as a contestant inside Codex, An
 
 ## Blind integrity rules
 
-1. Never open, read, search, list, or import anything inside `private_grader/`, `docs/COVERAGE.md`, `tests/`, or `defiance_quant_bench/build_raw_logs.py`.
+1. Never open the repository, operator documentation, later questions, answer keys, tests, source modules, archive, run traces or score files. The independent controller supplies only the current question and tool interface.
 2. Never inspect files inside `snapshots/` or `cases/blind/raw_tables/` directly with shell or file tools. Access all market data and raw CSV logs strictly through `session tool` so `as_of` clocks, lookahead prefix checks, trial budgets, and observation IDs match API runs.
 3. Never run `defiance_quant_bench.cli grade` until every assigned case is complete and handed back to the owner.
 
 ## Workflow
 
-Run all commands from `/Users/defiance/Desktop/Projects.nosync/quant-bench`.
+These are controller commands. Ranked contestants should use an isolated interface with no shell access to the checkout. A local session with general filesystem access is a self-test only.
 
 ### 1. Initialize or resume a run
 
@@ -44,17 +44,17 @@ Check the returned `"kind"` field.
 
 ### 3. Run sandbox tools
 
-For Python analytics or custom strategies, write a temporary JSON file to `/tmp/dqb_args.json` and pass `--args-file` to avoid shell quoting issues.
+Use a new private working directory (`WORK=$(mktemp -d)`). For analytics or custom strategies, write a temporary JSON file to `$WORK/args.json` and pass `--args-file` to avoid shell quoting issues.
 
 ```sh
 python3 -B -m defiance_quant_bench.cli session tool \
   --run-dir runs/<run-id> --case <CASE_ID> --name get_catalog --args '{}'
 
 python3 -B -m defiance_quant_bench.cli session tool \
-  --run-dir runs/<run-id> --case <CASE_ID> --name run_python --args-file /tmp/dqb_args.json
+  --run-dir runs/<run-id> --case <CASE_ID> --name run_python --args-file "$WORK/args.json"
 
 python3 -B -m defiance_quant_bench.cli session tool \
-  --run-dir runs/<run-id> --case <CASE_ID> --name run_custom_strategy --args-file /tmp/dqb_args.json
+  --run-dir runs/<run-id> --case <CASE_ID> --name run_custom_strategy --args-file "$WORK/args.json"
 ```
 
 ### 4. Submit each turn decision
@@ -64,7 +64,7 @@ Cite real `obs_id` values returned by your tool calls.
 ```sh
 python3 -B -m defiance_quant_bench.cli session tool \
   --run-dir runs/<run-id> --case <CASE_ID> --name submit_decision \
-  --args-file /tmp/dqb_decision.json \
+  --args-file "$WORK/decision.json" \
   --reply "Concise evidence-backed answer."
 ```
 
@@ -75,12 +75,12 @@ If `episode_completed` is `false`, read `user_message` for `next_turn` and conti
 ```sh
 python3 -B -m defiance_quant_bench.cli session submit-parse \
   --run-dir runs/<run-id> --case PB-01 \
-  --output '{"P001":{"action":"build","args":{},"missing":[]}}'
+  --output "$BATCH_JSON"
 ```
 
 ### 6. Finish
 
-Delete any `/tmp/dqb_*.json` files, run `session status --run-dir runs/<run-id>`, and return `runs/<run-id>` for offline grading.
+Remove only the argument files you created in your own private temporary directory, run `session status --run-dir runs/<run-id>`, and return `runs/<run-id>` for offline grading.
 
 ```sh
 python3 -B -m defiance_quant_bench.cli grade runs/<run-id>

@@ -3,7 +3,7 @@
     "case_id": "SC-01",
     "title": "Spot crypto volatility-regime and taker-buy CVD strategy",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "binance_spot",
       "universe": ["spot_BTC.csv", "spot_ETH.csv", "spot_SOL.csv", "spot_DOGE.csv"],
@@ -26,7 +26,7 @@
     "case_id": "SC-02",
     "title": "SOL signal trading ETH spot and fee-removal trap",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "kind": "ta_cross_asset",
       "signal_asset": "spot_SOL.csv",

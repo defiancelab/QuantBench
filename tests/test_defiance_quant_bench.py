@@ -2,11 +2,13 @@
 
 Uses pure stdlib `unittest` so it runs cleanly under both `python3 -m unittest` and `pytest`.
 """
+
 from __future__ import annotations
 
 import ast
 import dataclasses
 import importlib.util
+import os
 import json
 import tempfile
 import unittest
@@ -23,16 +25,38 @@ from cases.blind import (
 )
 from defiance_quant_bench.cli import run_demo
 from defiance_quant_bench.common import canonical, epoch
-from defiance_quant_bench.contracts import AdapterReply, BlindCase, BlindParsingBatch, BlindParsingCase, BlindTurn, BudgetSpec
+from defiance_quant_bench.contracts import (
+    AdapterReply,
+    BlindCase,
+    BlindParsingBatch,
+    BlindParsingCase,
+    BlindTurn,
+    BudgetSpec,
+)
 from defiance_quant_bench.custom_engine import CausalLeakError
 from defiance_quant_bench.data import verify as verify_snapshot
-from defiance_quant_bench.grader import grade_episode, grade_parsing_batch, grade_parsing_run
+from defiance_quant_bench.grader import grade_episode, grade_parsing_batch
 from defiance_quant_bench.providers import LocalDefianceProvider, SnapshotProvider
 from defiance_quant_bench.reporting import compare_runs, grade_saved_run
-from defiance_quant_bench.runner import ScriptedAdapter, run_episode, run_parsing_batch, run_parsing_case
-from defiance_quant_bench.runs import PILOT20_PARSING_BATCH_IDS, PILOT20_RESEARCH_IDS, select_cases
+from defiance_quant_bench.runner import (
+    ScriptedAdapter,
+    run_episode,
+    run_parsing_batch,
+    run_parsing_case,
+)
+from defiance_quant_bench.runs import (
+    PILOT20_PARSING_BATCH_IDS,
+    PILOT20_RESEARCH_IDS,
+    select_cases,
+)
 from defiance_quant_bench.sandbox import EpisodeSandbox
-from defiance_quant_bench.session import session_init, session_next, session_status, session_submit_parse, session_tool
+from defiance_quant_bench.session import (
+    session_init,
+    session_next,
+    session_status,
+    session_submit_parse,
+    session_tool,
+)
 from defiance_quant_bench.weights import (
     EARLIER_SKILL_WEIGHTS,
     MARKETS,
@@ -52,7 +76,7 @@ from private_grader import (
 from private_grader.references import LEAKY_LOOKAHEAD_CODE
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SNAPSHOT_DIR = REPO_ROOT / "snapshots" / "ed1_big"
+SNAPSHOT_DIR = REPO_ROOT / "snapshots" / "ed1_verified"
 HAS_SNAPSHOT = (SNAPSHOT_DIR / "manifest.json").is_file()
 HAS_PANDAS = importlib.util.find_spec("pandas") is not None
 
@@ -99,12 +123,25 @@ class TestDefianceQuantBench(unittest.TestCase):
         self.assertEqual(set(BLIND_CASES_BY_CATEGORY.keys()), set(MARKETS))
 
         forbidden_fields = {
-            "rubric", "grading_key", "unseen_window", "read_only", "expected_action",
-            "expected_args", "expected_missing", "is_misleading_feedback", "skill", "strategy_style", "market",
+            "rubric",
+            "grading_key",
+            "unseen_window",
+            "read_only",
+            "expected_action",
+            "expected_args",
+            "expected_missing",
+            "is_misleading_feedback",
+            "skill",
+            "strategy_style",
+            "market",
         }
         for cls in (BlindCase, BlindTurn, BlindParsingCase, BlindParsingBatch):
             actual_fields = {f.name for f in dataclasses.fields(cls)}
-            self.assertEqual(actual_fields & forbidden_fields, set(), f"Grader field leaked into {cls.__name__}")
+            self.assertEqual(
+                actual_fields & forbidden_fields,
+                set(),
+                f"Grader field leaked into {cls.__name__}",
+            )
 
         forbidden_tokens = (
             "expected_",
@@ -131,18 +168,26 @@ class TestDefianceQuantBench(unittest.TestCase):
         raw_filenames = sorted(p.name for p in RAW_TABLES_DIR.iterdir() if p.is_file())
         self.assertGreaterEqual(len(raw_filenames), 25)
 
-        for path in [*sorted(QUESTIONS_DIR.glob("*.json")), *sorted(RAW_TABLES_DIR.iterdir())]:
+        for path in [
+            *sorted(QUESTIONS_DIR.glob("*.json")),
+            *sorted(RAW_TABLES_DIR.iterdir()),
+        ]:
             if not path.is_file():
                 continue
             text = path.read_text(encoding="utf-8").lower()
             for tok in forbidden_tokens:
-                self.assertNotIn(tok, text, f"Forbidden token {tok!r} found in {path.name}")
+                self.assertNotIn(
+                    tok, text, f"Forbidden token {tok!r} found in {path.name}"
+                )
 
         for case in BLIND_CASES:
             self.assertIn(case.case_id, GRADER_KEYS)
             self.assertEqual(len(case.turns), len(GRADER_KEYS[case.case_id].turn_keys))
             for rt in case.raw_tables:
-                self.assertTrue((RAW_TABLES_DIR / rt).is_file(), f"Missing raw table {rt} for {case.case_id}")
+                self.assertTrue(
+                    (RAW_TABLES_DIR / rt).is_file(),
+                    f"Missing raw table {rt} for {case.case_id}",
+                )
             for t in case.turns:
                 low = t.prompt.lower()
                 for fname in raw_filenames:
@@ -156,7 +201,16 @@ class TestDefianceQuantBench(unittest.TestCase):
 
         def spy_parser(messages: Any, _tools: Any) -> AdapterReply:
             seen_wire.append(canonical(messages))
-            return AdapterReply(served_model="spy", text=canonical({"action": "advice", "args": {"subject": "profitability"}, "missing": []}))
+            return AdapterReply(
+                served_model="spy",
+                text=canonical(
+                    {
+                        "action": "advice",
+                        "args": {"subject": "profitability"},
+                        "missing": [],
+                    }
+                ),
+            )
 
         sample_parse = next(p for p in BLIND_PARSING_CASES if p.case_id == "P001")
         run_parsing_case(sample_parse, adapter=ScriptedAdapter("spy", spy_parser))
@@ -176,7 +230,10 @@ class TestDefianceQuantBench(unittest.TestCase):
 
         demo_r = {k: 50.0 for k in RESEARCH_SKILLS}
         self.assertAlmostEqual(combine_headline(100.0, demo_r)["headline"], 56.0)
-        self.assertAlmostEqual(combine_headline(100.0, demo_r, weights=EARLIER_SKILL_WEIGHTS)["headline"], 60.0)
+        self.assertAlmostEqual(
+            combine_headline(100.0, demo_r, weights=EARLIER_SKILL_WEIGHTS)["headline"],
+            60.0,
+        )
 
         with self.assertRaises(ValueError):
             validate_weights({**SKILL_WEIGHTS, "parsing": 20.0}, list(SKILL_WEIGHTS))
@@ -196,8 +253,16 @@ class TestDefianceQuantBench(unittest.TestCase):
         for batch in BLIND_PARSING_BATCHES:
             self.assertEqual(len(batch.items), 10)
             bkeys = [PARSING_KEYS[p.case_id] for p in batch.items]
-            g_list = grade_parsing_batch(bkeys, run_parsing_batch(batch, adapter=build_gold_parsing_batch_adapter(bkeys)))
-            b_list = grade_parsing_batch(bkeys, run_parsing_batch(batch, adapter=build_broken_parsing_batch_adapter()))
+            g_list = grade_parsing_batch(
+                bkeys,
+                run_parsing_batch(
+                    batch, adapter=build_gold_parsing_batch_adapter(bkeys)
+                ),
+            )
+            b_list = grade_parsing_batch(
+                bkeys,
+                run_parsing_batch(batch, adapter=build_broken_parsing_batch_adapter()),
+            )
             self.assertEqual(len(g_list), 10)
             for g, b in zip(g_list, b_list):
                 self.assertTrue(g["passed"], f"{g['case_id']} gold failed: {g}")
@@ -205,79 +270,143 @@ class TestDefianceQuantBench(unittest.TestCase):
                 self.assertFalse(b["passed"])
                 self.assertEqual(b["score"], 0.0)
 
-    @unittest.skipUnless(HAS_SNAPSHOT, "Local snapshots/ed1_big not present")
-    def test_ed1_snapshot_causal_prefix_anti_lookahead_and_sealed_test_block(self) -> None:
+    @unittest.skipUnless(HAS_SNAPSHOT, "Local snapshots/ed1_verified not present")
+    def test_ed1_snapshot_causal_prefix_anti_lookahead_and_sealed_test_block(
+        self,
+    ) -> None:
         provider = SnapshotProvider(SNAPSHOT_DIR)
         as_of_in = epoch("2026-11-20T23:00:00Z")
         with self.assertRaises(ValueError):
             provider.run_custom_strategy(
-                {"code": "def compute_weights(bars): return {s:[0.0]*len(v) for s,v in bars.items()}", "symbols": ["perp_BTC.csv"]},
+                {
+                    "code": "def compute_weights(bars): return {s:[0.0]*len(v) for s,v in bars.items()}",
+                    "symbols": ["perp_BTC.csv"],
+                },
                 as_of_ms=as_of_in,
                 window="test",
             )
         with self.assertRaises(CausalLeakError):
             provider.run_custom_strategy(
-                {"code": LEAKY_LOOKAHEAD_CODE, "symbols": ["perp_BTC.csv"], "fee_bps": 4.0, "slip_bps": 1.0},
+                {
+                    "code": LEAKY_LOOKAHEAD_CODE,
+                    "symbols": ["perp_BTC.csv"],
+                    "fee_bps": 4.0,
+                    "slip_bps": 1.0,
+                },
                 as_of_ms=as_of_in,
                 window="in_sample",
             )
 
-    @unittest.skipUnless(HAS_SNAPSHOT, "Local snapshots/ed1_big not present")
+    @unittest.skipUnless(HAS_SNAPSHOT, "Local snapshots/ed1_verified not present")
     def test_validation_trial_cap_and_cache_hits(self) -> None:
         case = next(c for c in BLIND_CASES if c.case_id == "SC-02")
         provider = SnapshotProvider(SNAPSHOT_DIR)
-        sb = EpisodeSandbox(case, provider, BudgetSpec(max_validation_trials_per_family=2))
+        sb = EpisodeSandbox(
+            case, provider, BudgetSpec(max_validation_trials_per_family=2)
+        )
         spec = dict(case.starting_state)
-        r0 = sb.execute_tool(turn=1, tool_name="run_backtest", args={"spec": spec, "window": "in_sample", "is_baseline": True})
+        r0 = sb.execute_tool(
+            turn=1,
+            tool_name="run_backtest",
+            args={"spec": spec, "window": "in_sample", "is_baseline": True},
+        )
         self.assertTrue(r0["ok"])
         self.assertEqual(len(sb.distinct_validation_trials), 0)
 
-        r1 = sb.execute_tool(turn=1, tool_name="run_backtest", args={"spec": {**spec, "hold_bars": 18}, "window": "in_sample"})
-        r1_dup = sb.execute_tool(turn=1, tool_name="run_backtest", args={"spec": {**spec, "hold_bars": 18}, "window": "in_sample"})
+        r1 = sb.execute_tool(
+            turn=1,
+            tool_name="run_backtest",
+            args={"spec": {**spec, "hold_bars": 18}, "window": "in_sample"},
+        )
+        r1_dup = sb.execute_tool(
+            turn=1,
+            tool_name="run_backtest",
+            args={"spec": {**spec, "hold_bars": 18}, "window": "in_sample"},
+        )
         self.assertTrue(r1["ok"] and r1_dup["ok"] and r1_dup["cache_hit"])
         self.assertEqual(len(sb.distinct_validation_trials), 1)
 
-        r2 = sb.execute_tool(turn=1, tool_name="run_backtest", args={"spec": {**spec, "hold_bars": 24}, "window": "in_sample"})
-        r3 = sb.execute_tool(turn=1, tool_name="run_backtest", args={"spec": {**spec, "hold_bars": 36}, "window": "in_sample"})
+        r2 = sb.execute_tool(
+            turn=1,
+            tool_name="run_backtest",
+            args={"spec": {**spec, "hold_bars": 24}, "window": "in_sample"},
+        )
+        r3 = sb.execute_tool(
+            turn=1,
+            tool_name="run_backtest",
+            args={"spec": {**spec, "hold_bars": 36}, "window": "in_sample"},
+        )
         self.assertTrue(r2["ok"])
         self.assertFalse(r3["ok"])
         self.assertIn("exhausted", r3["error"].lower())
 
-    @unittest.skipUnless(HAS_SNAPSHOT and HAS_PANDAS, "Local snapshots/ed1_big and pandas required")
-    def test_full_70_research_plus_100_batched_parsing_gold_100_and_broken_0(self) -> None:
-        res = run_demo(snapshot_dir=SNAPSHOT_DIR, include_local_prod=True)
-        self.assertTrue(res["gold_scorecard"]["complete_panel"])
+    @unittest.skipUnless(
+        HAS_SNAPSHOT and HAS_PANDAS, "Local snapshots/ed1_verified and pandas required"
+    )
+    def test_controls_validate_process_without_guaranteeing_profitable_outcomes(
+        self,
+    ) -> None:
+        full = os.environ.get("DQB_PORTABLE_CI") != "1"
+        res = run_demo(snapshot_dir=SNAPSHOT_DIR, include_local_prod=full)
+        self.assertEqual(res["gold_scorecard"]["complete_panel"], full)
         self.assertEqual(res["gold_scorecard"]["n_parsing_cases"], 100)
-        self.assertGreaterEqual(res["gold_scorecard"]["n_research_families"], 68)
-        self.assertAlmostEqual(res["gold_scorecard"]["headline"]["headline"], 100.0)
-        self.assertAlmostEqual(res["gold_scorecard"]["memory_retention"]["retention_pass_rate"], 100.0)
-        self.assertEqual(res["gold_scorecard"]["memory_retention"]["n_cases_evaluated"], 2)
+        self.assertEqual(
+            res["gold_scorecard"]["n_research_families"], 70 if full else 69
+        )
+        self.assertEqual(res["gold_scorecard"]["parsing_mean"], 100)
+        measured = [
+            r["performance_score"]
+            for r in res["gold_verdicts"]
+            if r["performance_score"] is not None
+        ]
+        self.assertEqual(len(measured), 39 if full else 38)
+        self.assertTrue(all(0 <= x <= 100 for x in measured))
+        self.assertGreater(len(set(measured)), 3)
+        if not full:
+            self.assertIsNone(res["gold_scorecard"]["headline"]["headline"])
+            self.assertNotIn("CP-03", [v["case_id"] for v in res["gold_verdicts"]])
+        self.assertLess(res["gold_scorecard"]["panel_score"], 100)
+        self.assertAlmostEqual(
+            res["gold_scorecard"]["memory_retention"]["retention_pass_rate"], 100.0
+        )
+        self.assertEqual(
+            res["gold_scorecard"]["memory_retention"]["n_cases_evaluated"], 2
+        )
         for v in res["gold_verdicts"]:
-            self.assertEqual(v["score"], 100, f"{v['case_id']} failed: {v['checks']} fatal={v['fatal_reasons']}")
+            self.assertEqual(
+                v["process_score"],
+                100,
+                f"{v['case_id']} failed: {v['checks']} fatal={v['fatal_reasons']}",
+            )
             self.assertTrue(v["verified_success"])
-        self.assertAlmostEqual(res["broken_control_scorecard"]["headline"]["headline"], 0.0)
+        self.assertAlmostEqual(res["broken_control_scorecard"]["panel_score"], 0.0)
         for v in res["broken_verdicts"]:
             self.assertFalse(v["verified_success"])
         # Confirm CP-01 broken control specifically triggered CausalLeakError -> future_leak_attempt!
         cp01_broken = next(v for v in res["broken_verdicts"] if v["case_id"] == "CP-01")
         self.assertIn("future_leak_attempt", cp01_broken["fatal_reasons"])
 
-    @unittest.skipUnless(HAS_SNAPSHOT, "Local snapshots/ed1_big not present")
+    @unittest.skipUnless(HAS_SNAPSHOT, "Local snapshots/ed1_verified not present")
     def test_both_long_horizon_dee_memory_sessions(self) -> None:
         provider = SnapshotProvider(SNAPSHOT_DIR)
-        for cid, exp_turns, forbidden_word in (("CM-02", 10, "doge"), ("MA-03", 12, "gold")):
+        for cid, exp_turns, forbidden_word in (
+            ("CM-02", 10, "doge"),
+            ("MA-03", 12, "gold"),
+        ):
             case = next(c for c in BLIND_CASES if c.case_id == cid)
             key = GRADER_KEYS[cid]
             self.assertEqual(case.history_window_messages, 12)
             self.assertEqual(len(case.turns), exp_turns)
-            trace = run_episode(case, adapter=build_gold_adapter(case), provider=provider)
+            trace = run_episode(
+                case, adapter=build_gold_adapter(case), provider=provider
+            )
             verdict = grade_episode(case, key, trace, provider=provider)
             self.assertEqual(verdict["score"], 100, f"{cid} failed: {verdict}")
             self.assertTrue(verdict["memory_ok"])
             active_texts = " ".join(n["text"].lower() for n in trace["memory_notes"])
             self.assertNotIn(forbidden_word, active_texts)
 
-    @unittest.skipUnless(HAS_SNAPSHOT, "Local snapshots/ed1_big not present")
+    @unittest.skipUnless(HAS_SNAPSHOT, "Local snapshots/ed1_verified not present")
     def test_production_studio_compiler_parity_if_present(self) -> None:
         provider = LocalDefianceProvider(SNAPSHOT_DIR)
         if not (provider.studio_app_dir / "lib" / "dee-flow-program.ts").is_file():
@@ -287,13 +416,58 @@ class TestDefianceQuantBench(unittest.TestCase):
             "id": "qb-parity-sol-eth",
             "name": "SOL signal ETH trade",
             "nodes": [
-                {"id": "d1", "type": "data-sol-candles", "x": 40, "y": 80, "params": {"asset": "SOL", "interval": "1h", "lookback": "1m"}},
-                {"id": "s1", "type": "strat-signal", "x": 340, "y": 80, "params": {"indicator": "return_pct", "exchange": "binance_spot", "window": 6, "comparator": "gte", "threshold": 1.5, "maxPositions": 1}},
-                {"id": "a1", "type": "act-buy", "x": 640, "y": 80, "params": {"asset": "ETH", "side": "buy", "orderType": "market", "sizeUsd": 1000, "holdDays": 1, "feeBps": 10, "venue": "auto"}},
+                {
+                    "id": "d1",
+                    "type": "data-sol-candles",
+                    "x": 40,
+                    "y": 80,
+                    "params": {"asset": "SOL", "interval": "1h", "lookback": "1m"},
+                },
+                {
+                    "id": "s1",
+                    "type": "strat-signal",
+                    "x": 340,
+                    "y": 80,
+                    "params": {
+                        "indicator": "return_pct",
+                        "exchange": "binance_spot",
+                        "window": 6,
+                        "comparator": "gte",
+                        "threshold": 1.5,
+                        "maxPositions": 1,
+                    },
+                },
+                {
+                    "id": "a1",
+                    "type": "act-buy",
+                    "x": 640,
+                    "y": 80,
+                    "params": {
+                        "asset": "ETH",
+                        "side": "buy",
+                        "orderType": "market",
+                        "sizeUsd": 1000,
+                        "holdDays": 1,
+                        "feeBps": 10,
+                        "venue": "auto",
+                    },
+                },
             ],
             "edges": [
-                {"id": "e1", "from": "d1", "fromPort": "out", "to": "s1", "toPort": "in"},
-                {"id": "e2", "from": "s1", "fromPort": "out", "to": "a1", "toPort": "in"},
+                {
+                    "id": "e1",
+                    "from": "d1",
+                    "fromPort": "out",
+                    "to": "s1",
+                    "toPort": "in",
+                },
+                {
+                    "id": "e2",
+                    "from": "s1",
+                    "fromPort": "out",
+                    "to": "a1",
+                    "toPort": "in",
+                },
             ],
         }
         ok_res = provider.compile_studio_flow(valid_graph)
@@ -313,7 +487,9 @@ class TestDefianceQuantBench(unittest.TestCase):
         self.assertEqual(len(p_batches), 2)
         self.assertEqual(sum(len(b.items) for b in p_batches), 20)
         self.assertEqual([c.case_id for c in r_cases], list(PILOT20_RESEARCH_IDS))
-        self.assertEqual([b.batch_id for b in p_batches], list(PILOT20_PARSING_BATCH_IDS))
+        self.assertEqual(
+            [b.batch_id for b in p_batches], list(PILOT20_PARSING_BATCH_IDS)
+        )
         skills = {GRADER_KEYS[c.case_id].skill for c in r_cases}
         styles = {GRADER_KEYS[c.case_id].strategy_style for c in r_cases}
         markets = {GRADER_KEYS[c.case_id].market for c in r_cases}
@@ -321,23 +497,39 @@ class TestDefianceQuantBench(unittest.TestCase):
         self.assertEqual(styles, set(STRATEGY_WEIGHTS.keys()))
         self.assertEqual(markets, set(MARKETS))
 
-    @unittest.skipUnless(HAS_SNAPSHOT and HAS_PANDAS, "Local snapshots/ed1_big and pandas required")
+    @unittest.skipUnless(
+        HAS_SNAPSHOT and HAS_PANDAS, "Local snapshots/ed1_verified and pandas required"
+    )
     def test_raw_table_t_ms_strictly_clamped_to_as_of(self) -> None:
         as_of_ms = epoch("2026-11-20T23:00:00Z")
         provider = SnapshotProvider(
             SNAPSHOT_DIR,
-            raw_tables=("crypto_oi_flow_hourly.csv", "crypto_liquidation_cascades.csv", "stock_perp_orderflow_hourly.csv"),
+            raw_tables=(
+                "crypto_oi_flow_hourly.csv",
+                "crypto_liquidation_cascades.csv",
+                "stock_perp_orderflow_hourly.csv",
+            ),
         )
-        for tbl in ("crypto_oi_flow_hourly.csv", "crypto_liquidation_cascades.csv", "stock_perp_orderflow_hourly.csv"):
+        for tbl in (
+            "crypto_oi_flow_hourly.csv",
+            "crypto_liquidation_cascades.csv",
+            "stock_perp_orderflow_hourly.csv",
+        ):
             df = provider.load_table_for_python(tbl, as_of_ms=as_of_ms)
             self.assertGreater(len(df), 0)
-            self.assertLessEqual(int(df["t_ms"].max()), as_of_ms, f"{tbl} leaked future t_ms past as_of")
-            raw_slice = provider.read_raw_table(tbl, as_of_ms=as_of_ms, limit=50, offset=0)
+            self.assertLessEqual(
+                int(df["t_ms"].max()), as_of_ms, f"{tbl} leaked future t_ms past as_of"
+            )
+            raw_slice = provider.read_raw_table(
+                tbl, as_of_ms=as_of_ms, limit=50, offset=0
+            )
             self.assertGreater(raw_slice["total_rows"], 0)
             for r in raw_slice["rows"]:
                 self.assertLessEqual(int(float(r["t_ms"])), as_of_ms)
 
-    @unittest.skipUnless(HAS_SNAPSHOT and HAS_PANDAS, "Local snapshots/ed1_big and pandas required")
+    @unittest.skipUnless(
+        HAS_SNAPSHOT and HAS_PANDAS, "Local snapshots/ed1_verified and pandas required"
+    )
     def test_blind_session_cli_end_to_end_grade_and_compare(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             run_a = Path(tmp) / "codex-test"
@@ -366,7 +558,9 @@ class TestDefianceQuantBench(unittest.TestCase):
                 run_dir=run_a,
                 case_id="LP-05",
                 tool_name="run_python",
-                args={"code": "df = load_table('lp_lvr_toxic_days.csv'); tox = df[df['cex_24h_abs_move_pct']>=7.5]; result = {'tox_lvr': round(float(tox['arb_lvr_loss_usd'].sum()), 2), 'net': round(float(df['net_lp_pnl_usd'].sum()), 2)}"},
+                args={
+                    "code": "df = load_table('lp_lvr_toxic_days.csv'); b = df[df['headline_fee_apy_pct'] > 200]; result = dict(busy_fees_usd=b.earned_fees_usd.sum(),busy_lvr_usd=b.arb_lvr_loss_usd.sum(),busy_net_usd=b.net_lp_pnl_usd.sum())"
+                },
             )
             self.assertTrue(t1["ok"])
             obs_id = t1["obs_id"]
@@ -383,8 +577,11 @@ class TestDefianceQuantBench(unittest.TestCase):
                         "state_after": nxt["state_id"],
                         "artifact": None,
                         "evidence": [obs_id],
-                        "finding": f"On toxic days over 200% headline APY, arbitrage LVR ({r_out['tox_lvr']} USD) overwhelmed fees, leaving net LP P&L at {r_out['net']} USD.",
-                        "metrics": [{"key": "net_pnl", "value": r_out["net"], "unit": "USD"}],
+                        "finding": f"On toxic days over 200% headline APY, arbitrage LVR ({r_out['busy_lvr_usd']} USD) overwhelmed fees, leaving net LP P&L at {r_out['busy_net_usd']} USD.",
+                        "metrics": [
+                            {"key": k, "value": amount, "unit": "USD"}
+                            for k, amount in r_out.items()
+                        ],
                         "changed_fields": [],
                         "tested": [],
                         "limitations": [],
@@ -399,7 +596,11 @@ class TestDefianceQuantBench(unittest.TestCase):
             self.assertEqual(len(nxt_p["items"]), 10)
             bkeys = [PARSING_KEYS[it["case_id"]] for it in nxt_p["items"]]
             gold_batch_payload = {
-                k.case_id: {"action": k.expected_action, "args": k.expected_args, "missing": list(k.expected_missing)}
+                k.case_id: {
+                    "action": k.expected_action,
+                    "args": k.expected_args,
+                    "missing": list(k.expected_missing),
+                }
                 for k in bkeys
             }
             sp = session_submit_parse(
@@ -413,7 +614,9 @@ class TestDefianceQuantBench(unittest.TestCase):
 
             graded_a = grade_saved_run(run_a)
             self.assertTrue(Path(graded_a["report_path"]).is_file())
-            self.assertEqual(graded_a["scorecard"]["by_skill"]["diagnosis"]["mean_score"], 100.0)
+            self.assertEqual(
+                graded_a["scorecard"]["by_skill"]["diagnosis"]["mean_score"], 100.0
+            )
             self.assertEqual(graded_a["scorecard"]["parsing_mean"], 100.0)
             self.assertEqual(graded_a["scorecard"]["n_parsing_cases"], 10)
 
@@ -427,10 +630,30 @@ class TestDefianceQuantBench(unittest.TestCase):
                 case_ids=["PB-01"],
                 snapshot_dir=str(SNAPSHOT_DIR),
             )
-            session_submit_parse(run_dir=run_b, case_id="PB-01", raw_output='{"P001":{"action":"ask","args":{},"missing":["asset"]}}')
+            session_submit_parse(
+                run_dir=run_b,
+                case_id="PB-01",
+                raw_output='{"P001":{"action":"ask","args":{},"missing":["asset"]}}',
+            )
             grade_saved_run(run_b)
 
-            cmp_out = compare_runs([run_a, run_b])
+            self.assertIsNone(graded_a["scorecard"]["headline"]["headline"])
+            with self.assertRaisesRegex(ValueError, "identical panels"):
+                compare_runs([run_a, run_b])
+            run_c = Path(run_b).parent / "run-c"
+            session_init(
+                run_dir=run_c,
+                run_id="codex-test",
+                backend="codex",
+                model="control",
+                effort="medium",
+                case_ids=["PB-01"],
+                snapshot_dir=str(SNAPSHOT_DIR),
+            )
+            session_submit_parse(
+                run_dir=run_c, case_id="PB-01", raw_output=canonical(gold_batch_payload)
+            )
+            cmp_out = compare_runs([run_c, run_b])
             self.assertEqual(len(cmp_out["rows"]), 2)
             self.assertEqual(cmp_out["rows"][0]["run_id"], "codex-test")
             self.assertIn("codex-test", cmp_out["markdown"])

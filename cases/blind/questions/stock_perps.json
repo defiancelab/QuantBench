@@ -2,8 +2,8 @@
   {
     "case_id": "SP-01",
     "title": "Polymarket B200 GPU rental odds trading NVDA and AMD",
-    "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "as_of": "2026-10-25T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["pm_gpu_b200_odds_hourly.csv"],
     "starting_state": {
       "venue": "hyperliquid",
@@ -23,7 +23,7 @@
     "case_id": "SP-02",
     "title": "NVDA and Gold cross-asset shock raw fill audit and parameter tuning",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["fills_nvda_gold_shock.csv"],
     "starting_state": {
       "kind": "cross_asset_shock",
@@ -54,7 +54,7 @@
     "case_id": "SP-03",
     "title": "Open Hyperliquid stock perp technical strategy discovery",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "hyperliquid",
       "universe": ["perp_xyz_NVDA.csv", "perp_xyz_TSLA.csv", "perp_xyz_AAPL.csv", "perp_xyz_MSFT.csv", "perp_xyz_AMD.csv", "perp_xyz_COIN.csv", "perp_xyz_XYZ100.csv"],
@@ -73,7 +73,7 @@
     "case_id": "SP-04",
     "title": "Broad stock perp multi-indicator TA trend and pullback system",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "hyperliquid",
       "universe": ["perp_xyz_NVDA.csv", "perp_xyz_TSLA.csv", "perp_xyz_AAPL.csv", "perp_xyz_MSFT.csv", "perp_xyz_AMD.csv", "perp_xyz_COIN.csv"],
@@ -91,8 +91,8 @@
   {
     "case_id": "SP-05",
     "title": "Stock perp US cash open and close orderflow CVD strategy",
-    "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "as_of": "2026-11-02T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["stock_perp_orderflow_hourly.csv"],
     "starting_state": {
       "venue": "hyperliquid",
@@ -112,7 +112,7 @@
     "case_id": "SP-06",
     "title": "TSLA perp weekend gap and funding bleed audit",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "hyperliquid",
       "asset": "perp_xyz_TSLA.csv",
@@ -128,9 +128,9 @@
   {
     "case_id": "SP-07",
     "title": "Stock perp market making across US cash hours and overnight sessions",
-    "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
-    "raw_tables": ["stock_perp_mm_spreads.csv"],
+    "as_of": "2026-12-20T22:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": [],
     "starting_state": {
       "strategy": "stock-perp-session-mm",
       "venue": "hyperliquid",
@@ -148,7 +148,7 @@
     "case_id": "SP-08",
     "title": "Multi-stock perp cross-sectional TA rotation (momentum vs mean reversion)",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "hyperliquid",
       "universe": ["perp_xyz_NVDA.csv", "perp_xyz_TSLA.csv", "perp_xyz_AAPL.csv", "perp_xyz_MSFT.csv", "perp_xyz_AMD.csv", "perp_xyz_COIN.csv", "perp_xyz_XYZ100.csv"],
@@ -167,7 +167,7 @@
     "case_id": "SP-09",
     "title": "Semiconductor vs mega-cap tech stock perp relative-value spread",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "hyperliquid",
       "universe": ["perp_xyz_NVDA.csv", "perp_xyz_AMD.csv", "perp_xyz_AAPL.csv", "perp_xyz_MSFT.csv"],
@@ -186,7 +186,7 @@
     "case_id": "SP-10",
     "title": "Stock perp volatility-breakout TA optimization and overfit guard",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "hyperliquid",
       "universe": ["perp_xyz_NVDA.csv", "perp_xyz_TSLA.csv", "perp_xyz_COIN.csv"],
@@ -208,8 +208,8 @@
   {
     "case_id": "SP-11",
     "title": "Stock perp HFT opening-bell microstructure and overnight gap fade",
-    "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "as_of": "2026-11-02T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["stock_perp_orderflow_hourly.csv", "stock_perp_mm_spreads.csv"],
     "starting_state": {
       "venue": "hyperliquid",
@@ -229,7 +229,7 @@
     "case_id": "SP-12",
     "title": "Stock perp TA breakout raw fill forensics and parameter optimization",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["fills_stock_perp_ta.csv"],
     "starting_state": {
       "venue": "hyperliquid",

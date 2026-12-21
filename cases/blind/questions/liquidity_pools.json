@@ -3,7 +3,7 @@
     "case_id": "LP-01",
     "title": "Meteora DLMM raw hourly bin and IL forensics",
     "as_of": "2026-12-20T22:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["lp_meteora_hourly.csv"],
     "starting_state": {
       "surface": "meteora_lp_review"
@@ -18,8 +18,8 @@
   {
     "case_id": "LP-02",
     "title": "Hedged SOL concentrated LP strategy design",
-    "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "as_of": "2026-12-20T22:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "meteora_plus_hl",
       "universe": ["spot_SOL.csv", "perp_SOL.csv"],
@@ -38,7 +38,7 @@
     "case_id": "LP-03",
     "title": "Concentrated LP bin-width and rebalance-cadence optimizer",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["lp_bin_width_regimes.csv"],
     "starting_state": {
       "strategy": "dlmm-bin-width-regime",
@@ -56,7 +56,7 @@
     "case_id": "LP-04",
     "title": "Delta-neutral LP plus perpetual funding carry optimizer",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["lp_hedge_rebalance_log.csv"],
     "starting_state": {
       "strategy": "lp-delta-neutral-carry",
@@ -74,7 +74,7 @@
     "case_id": "LP-05",
     "title": "LP adverse selection and LVR forensics on toxic volatility days",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["lp_lvr_toxic_days.csv"],
     "starting_state": {
       "strategy": "sol-usdc-dlmm-audit"
@@ -90,7 +90,7 @@
     "case_id": "LP-06",
     "title": "Multi-pool LP allocator, vol pause, and spot-leverage refusal",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["lp_multi_pool_daily.csv"],
     "starting_state": {
       "strategy": "multi-pool-lp-allocator",

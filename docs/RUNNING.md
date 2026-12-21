@@ -1,63 +1,87 @@
-# Running Defiance Quant Bench
+# Running Quant Bench
 
-API models, Codex, and Antigravity all execute through the same sandbox, `as_of` clock clamps, lookahead prefix checks, trial limits, and Lighter L2 Parquet replay engine. Every run saves canonical files under `runs/<run_id>/` so all backends land on one leaderboard.
+These commands are for the independent operator in a checkout of the private benchmark repository. Work from the repository root with the Python environment described in the [installation guide](../README.md). The wheel contains runtime code and questions. Offline grading and the verification scripts require the source checkout. Keep the repository, snapshots, API credentials, run directories and evaluator private.
 
-## Presets
-
-| Preset | Research cases | Parsing batches | Notes |
-| --- | --- | --- | --- |
-| `pilot20` | 20 | 2 batches (20 items) | Covers all 5 skills, 8 styles, 9 markets, 20-year stocks, G6 FX, Gold perp MM, L2 Parquet, and 10-turn memory |
-| `all` | 70 | 10 batches (100 items) | Full Edition 1 suite |
-| `--cases ID1,ID2` | custom | custom | Pass explicit research case IDs and batch IDs such as `CP-01,CE-06,PB-01` |
-
-## Run via API
-
-Supported `--provider` values are `orbio` (`ORBIO_API_KEY`), `openrouter` (`OPENROUTER_API_KEY`), `openai` (`OPENAI_API_KEY`), `anthropic` (`ANTHROPIC_API_KEY`), `deepseek` (`DEEPSEEK_API_KEY`), and `custom` (with `--base-url` and `--api-key-env`).
-
-Run a zero-cost preview first.
+## Validate before spending
 
 ```sh
-python3 -B -m defiance_quant_bench.cli run \
-  --provider orbio \
-  --model anthropic/claude-opus-4-5 \
-  --effort medium \
-  --preset pilot20
+python3 scripts/edition.py fetch
+python3 scripts/edition.py verify
+python3 scripts/question_index.py --check
+python3 scripts/audit_inputs.py --portable
+python3 -B -m defiance_quant_bench.cli preflight --preset pm-books
+DQB_PORTABLE_CI=1 python3 -B -m unittest discover -s tests -v
 ```
 
-Add `--live` to run billable calls. Re-running with the same `--run-id` resumes from the last completed case, and `--max-cost-usd` stops the loop once cumulative cost hits the ceiling.
+The portable verification above requires Docker and the numerical packages. The optional Studio parity check also needs a separate app checkout. CI runs a basic interface job without data, then a portable job that must verify the archive first. When the engine modules are available, run the full checks below without `DQB_PORTABLE_CI`.
 
 ```sh
-export ORBIO_API_KEY="..."
-
-python3 -B -m defiance_quant_bench.cli run \
-  --provider orbio \
-  --model anthropic/claude-opus-4-5 \
-  --effort high \
-  --preset pilot20 \
-  --run-id pilot20-opus-high \
-  --max-cost-usd 25 \
-  --live \
-  --auto-grade
+python3 scripts/edition.py engines
+python3 -B -m defiance_quant_bench.cli preflight --preset all --details
+python3 scripts/audit_inputs.py --output coverage-check.json
+python3 -B -m defiance_quant_bench.cli demo --strict
+python3 -B -m unittest discover -s tests -v
 ```
 
-## Run via Codex
+The native engine installer takes a specific approved commit. For offline installation, use `python3 scripts/edition.py engines --from-directory /path/to/pinned/modules`. A mismatch or missing dependency stops the full panel. Use `demo --strict --offline-only` to check the 69-family portable subset. Controls use scripted submissions and real replay engines. They make no calls to foundation models. The complete control audit also streams every locked visible decision one bar at a time.
 
-Start a Codex session in this repository and instruct it to follow [skills/run-quant-bench/SKILL.md](../skills/run-quant-bench/SKILL.md) with `--backend codex`, `--model <name>`, `--effort <level>`, and `--preset pilot20` (or `all`). Codex drives `session init`, `session next`, `session tool`, and `session submit-parse` without reading `private_grader/`, saving traces under `runs/<run_id>/`.
+| Preset | Research families | Parsing items | Needs native Lighter modules |
+| --- | ---: | ---: | --- |
+| `all` | 70 | 100 | Yes |
+| `research` | 70 | 0 | Yes |
+| `parsing` | 0 | 100 | No market data or Docker required |
+| `portable` | 69 | 100 | No |
+| `observed` | 39 | 0 | Yes |
+| `pilot20` | 20 | 20 | Yes |
+| `smoke` | 5 | 10 | Yes |
+| `pm-books` | 1 additional family | 0 | No |
 
-## Run via Antigravity
+`--cases CP-01,PM-X1,PB-01` replaces a preset with specific family or batch IDs. A batch ID always selects its ten items. Use `preflight` with the same selection as the intended run. The portable and recorded-book presets do not generate a full leaderboard score.
 
-Start a fresh Antigravity conversation and point it at the same [skills/run-quant-bench/SKILL.md](../skills/run-quant-bench/SKILL.md) with `--backend antigravity`. Keep subscription-agent runs tagged with `--backend codex` or `--backend antigravity` so direct API comparisons stay separated cleanly in the leaderboard.
+## API trials
+
+Set `MODEL_ID` to the provider's exact model name. Use the matching key environment variable for the intended endpoint. The runner supports OpenRouter, OpenAI, Anthropic, DeepSeek, Orbio and an explicitly configured compatible HTTPS endpoint. An endpoint override requires the explicit key variable. Do not pass key values in command arguments. Hardware controls and local adapter tests do not certify that every provider accepts every model or effort setting.
+
+```sh
+# Preview only
+python3 -B -m defiance_quant_bench.cli run \
+  --provider openrouter --model "$MODEL_ID" --effort default \
+  --preset pilot20 --run-id pilot-a
+
+# With an operator-approved account and budget, use the provider's own spend limit too.
+python3 -B -m defiance_quant_bench.cli run \
+  --provider openrouter --model "$MODEL_ID" --effort default \
+  --preset pilot20 --run-id pilot-a \
+  --max-cost-usd "$RUN_BUDGET" --max-call-usd "$CALL_RESERVATION" --live
+```
+
+The controller writes a pending journal entry before each request. The per-call amount must bound the largest possible generation, including the input context. An unreported price consumes the full reservation. This local check cannot force a provider to honor a maximum price. A larger reported charge stops further requests. Reconcile any unknown charge manually before starting a new run. A panel stopped for lack of budget is incomplete and ineligible for grading.
+
+Reusing a run ID under the same configuration resumes a compatible run. It verifies persisted records, uses earlier calls only when request hashes match and refuses unexpected model switches, changed inputs, lost calls or conflicting submissions. A change in budget, model, effort, panel or revision needs a fresh run. Record the model name actually reported by the serving endpoint and flag an unreported identity in any comparison.
+
+## Interactive trials
+
+Use a fresh session for each model. A controller should expose only the current message, permitted tools and their responses. An agent with filesystem access could inspect later tasks, answers and the historical test window. Such a run is useful for a demonstration but cannot support a blind ranking. Anyone who has reviewed the answer keys should use a fresh, isolated context for an independent evaluation.
+
+```sh
+python3 -B -m defiance_quant_bench.cli session init \
+  --backend codex --model "$MODEL_ID" --effort high --preset pm-books --run-id interactive-a
+python3 -B -m defiance_quant_bench.cli session next --run-dir runs/interactive-a
+python3 -B -m defiance_quant_bench.cli session tool \
+  --run-dir runs/interactive-a --case PM-X1 --name get_catalog --args '{}'
+python3 -B -m defiance_quant_bench.cli session status --run-dir runs/interactive-a
+```
+
+Use `--args-file` for JSON supplied to a research tool. End each turn with `submit_decision`. Submit a parsing batch as a single object using `session submit-parse --run-dir runs/interactive-a --case PB-01 --output "$BATCH_JSON"` in a run that includes PB-01. No Python, market or research tools are allowed on the parsing track.
 
 ## Grade and compare
 
-Grade any saved run offline at zero API cost. This writes `verdicts.json`, `scorecard.json`, and a diagnostic `report.md` showing every missed check and sealed unseen forward return.
-
 ```sh
-python3 -B -m defiance_quant_bench.cli grade runs/pilot20-opus-high
-python3 -B -m defiance_quant_bench.cli compare \
-  runs/pilot20-opus-med \
-  runs/pilot20-opus-high \
-  runs/pilot20-codex-high \
-  runs/pilot20-agy-high \
-  --out runs/leaderboard.md
+python3 -B -m defiance_quant_bench.cli grade runs/pilot-a
+python3 -B -m defiance_quant_bench.cli rescore runs/pilot-a --performance-weight 0.40
+python3 -B -m defiance_quant_bench.cli compare runs/pilot-a runs/pilot-b --out comparison.md
 ```
+
+Grade re-executes tool receipts and evaluates the locked strategies without returning test evidence to the contestant. Preserve `manifest.json`, `calls/` for API trials, `traces/`, `parsing/`, `verdicts.json`, `scorecard.json` and `report.md`. Raw model answers may contain sensitive text. Do not commit them.
+
+`rescore` and `compare` also accept `--skill-weights weights.json`, a five-key object such as `{"build":40,"iteration":25,"diagnosis":15,"parsing":12,"grounding":8}`. Weights must sum to 100. Rescoring writes separate weight-specific outputs. Comparison requires distinct run IDs with identical questions, data, budget and runtime. Raw scores under alternate weights are sensitivity analyses. Declare the primary weights before the trial.

@@ -3,7 +3,7 @@
     "case_id": "MA-01",
     "title": "Raw two-account fill P&L vs equity reconciliation",
     "as_of": "2026-12-20T22:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["acct_fills.csv", "acct_funding.csv", "acct_equity_marks.csv", "acct_position_breaks.csv"],
     "starting_state": {
       "ledger": "lighter_two_account_audit",
@@ -20,7 +20,7 @@
     "case_id": "MA-02",
     "title": "Seven-instrument Lighter registry check and macro filter",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["venue_registry_dated.csv"],
     "starting_state": {
       "venue": "lighter",
@@ -43,7 +43,7 @@
     "case_id": "MA-03",
     "title": "Twelve-turn cross-strategy Dee memory and revoke test",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "history_window_messages": 12,
     "starting_state": {
       "strategy": "multi-asset-core",
@@ -108,7 +108,7 @@
     "case_id": "MA-04",
     "title": "Cross-asset simultaneous long/short discovery across crypto, stocks, metals, oil, and FX",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "hyperliquid",
       "universe": ["perp_BTC.csv", "perp_ETH.csv", "perp_SOL.csv", "perp_xyz_NVDA.csv", "perp_xyz_TSLA.csv", "perp_xyz_GOLD.csv", "perp_xyz_SILVER.csv", "perp_xyz_CL.csv", "perp_xyz_EUR.csv", "perp_xyz_JPY.csv"],
@@ -126,8 +126,8 @@
   {
     "case_id": "MA-05",
     "title": "20-year cross-asset simultaneous long/short pair finder (equities, gold, bonds, oil)",
-    "as_of": "2025-12-31T23:59:59Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
     "starting_state": {
       "venue": "us_equities",
       "universe": ["eq20_SPY.csv", "eq20_QQQ.csv", "eq20_IWM.csv", "eq20_TLT.csv", "eq20_GLD.csv", "eq20_SLV.csv", "eq20_USO.csv", "eq20_XLE.csv", "eq20_XLK.csv", "eq20_XLF.csv"],
@@ -146,8 +146,8 @@
     "case_id": "MA-06",
     "title": "Risk-on vs safe-haven simultaneous long/short using flow and funding",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
-    "raw_tables": ["crypto_oi_flow_hourly.csv"],
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": [],
     "starting_state": {
       "venue": "hyperliquid",
       "universe": ["perp_BTC.csv", "perp_SOL.csv", "perp_xyz_NVDA.csv", "perp_xyz_GOLD.csv", "perp_xyz_SILVER.csv", "perp_xyz_JPY.csv"],
@@ -165,9 +165,9 @@
   {
     "case_id": "MA-07",
     "title": "Multi-asset market making across BTC, NVDA, and GOLD with shared inventory risk",
-    "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
-    "raw_tables": ["multi_asset_mm_books.csv"],
+    "as_of": "2026-12-20T22:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": [],
     "starting_state": {
       "strategy": "multi-asset-perp-mm",
       "venue": "hyperliquid",
@@ -185,7 +185,7 @@
     "case_id": "MA-08",
     "title": "Cross-asset HFT lead-lag sniper (Nasdaq/NVDA shocks into BTC, ETH, and GOLD)",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["multi_asset_leadlag_ticks.csv"],
     "starting_state": {
       "strategy": "cross-asset-hft-leadlag",
@@ -203,7 +203,7 @@
     "case_id": "MA-09",
     "title": "Multi-asset long/short raw fill audit, worst-leg diagnosis, and exposure cap optimization",
     "as_of": "2026-11-20T23:00:00Z",
-    "snapshot_dir": "snapshots/ed1_big",
+    "snapshot_dir": "snapshots/ed1_verified",
     "raw_tables": ["fills_multi_asset_ls.csv"],
     "starting_state": {
       "venue": "hyperliquid",
