@@ -1,0 +1,4 @@
+asset,exchange_minus_fleet_units,fleet_units,matched_order_id,audit_note
+BTC,1e-05,0.0,ord_btc_1211,"Bought 0.00045 Dec 11, sold 0.00044 Dec 12; legacy worker wrote off remainder without fill"
+XAU,0.0001,0.0,ord_xau_1218,"Bought 0.0051 Dec 18, sold 0.0050; legacy worker closed remainder at mark"
+HYPE,-1.55,0.0,,Exchange shows 1.55 sell on Dec 19; retired runner logged timeout as unfilled; no client or exchange order ID in logs

@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run zero-dependency unit and grading checks
+        run: python3 -B -m unittest discover -s tests -v
+      - name: Print coverage matrix
+        run: python3 -B -m defiance_quant_bench.cli coverage
+      - name: Verify committed S&P 500 example snapshot
+        run: python3 -B -m defiance_quant_bench.cli verify defiance_quant_bench/resources/example

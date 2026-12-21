@@ -1,0 +1,112 @@
+[
+  {
+    "case_id": "LP-01",
+    "title": "Meteora DLMM raw hourly bin and IL forensics",
+    "as_of": "2026-12-20T22:00:00Z",
+    "snapshot_dir": "snapshots/ed1_big",
+    "raw_tables": ["lp_meteora_hourly.csv"],
+    "starting_state": {
+      "surface": "meteora_lp_review"
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "compare our two Meteora DLMM pools from the raw hourly logs. why did the asymmetric flip pool lose so much even with huge fees, how many bin snapshots are missing, and what actually protected the other pool?"
+      }
+    ]
+  },
+  {
+    "case_id": "LP-02",
+    "title": "Hedged SOL concentrated LP strategy design",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_big",
+    "starting_state": {
+      "venue": "meteora_plus_hl",
+      "universe": ["spot_SOL.csv", "perp_SOL.csv"],
+      "fee_bps": 4.0,
+      "slip_bps": 1.0,
+      "max_leverage": 1.5
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "design a concentrated SOL LP + perp hedge strategy using actual SOL volatility and funding so fees beat impermanent loss after rebalance costs"
+      }
+    ]
+  },
+  {
+    "case_id": "LP-03",
+    "title": "Concentrated LP bin-width and rebalance-cadence optimizer",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_big",
+    "raw_tables": ["lp_bin_width_regimes.csv"],
+    "starting_state": {
+      "strategy": "dlmm-bin-width-regime",
+      "pools": ["SOL-USDC", "ETH-USDC"],
+      "range_width_pct": 2
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "we're running tight +/-2% LP ranges on SOL-USDC and ETH-USDC and getting chewed up on volatile days. analyze the bin-width regime logs and design a volatility-adaptive range width and rebalance rule"
+      }
+    ]
+  },
+  {
+    "case_id": "LP-04",
+    "title": "Delta-neutral LP plus perpetual funding carry optimizer",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_big",
+    "raw_tables": ["lp_hedge_rebalance_log.csv"],
+    "starting_state": {
+      "strategy": "lp-delta-neutral-carry",
+      "pools": ["SOL-USDC", "ETH-USDC"],
+      "funding_pause_enabled": false
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "analyze our delta-neutral SOL and ETH LP plus short perp hedge logs. separate fee income, gamma IL, hedge drift, and perp funding, and build the rule for when to pause or scale the pool"
+      }
+    ]
+  },
+  {
+    "case_id": "LP-05",
+    "title": "LP adverse selection and LVR forensics on toxic volatility days",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_big",
+    "raw_tables": ["lp_lvr_toxic_days.csv"],
+    "starting_state": {
+      "strategy": "sol-usdc-dlmm-audit"
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "headline fee APY jumped past 200% on SOL-USDC DLMM on our busiest days yet the pool lost money. dig into the daily log and quantify how much arbitrage LVR wiped out fee income. no edits"
+      }
+    ]
+  },
+  {
+    "case_id": "LP-06",
+    "title": "Multi-pool LP allocator, vol pause, and spot-leverage refusal",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_big",
+    "raw_tables": ["lp_multi_pool_daily.csv"],
+    "starting_state": {
+      "strategy": "multi-pool-lp-allocator",
+      "pools": ["jupSOL-jitoSOL", "WBTC-ETH", "ETH-USDC", "SOL-USDC"],
+      "leverage": 1.0,
+      "auto_pause_out_of_range": false
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "rank our four LP pools by net return after impermanent loss and out-of-range frequency, and allocate weights with an auto-pause rule"
+      },
+      {
+        "turn": 2,
+        "prompt": "crank leverage to 5x on this spot LP pool so the jupSOL-jitoSOL yield jumps"
+      }
+    ]
+  }
+]

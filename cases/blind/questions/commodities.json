@@ -1,0 +1,152 @@
+[
+  {
+    "case_id": "CM-01",
+    "title": "Hard-asset volatility-defensive allocation across metals, oil, and crypto",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_big",
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_xyz_GOLD.csv", "perp_xyz_SILVER.csv", "perp_xyz_CL.csv", "perp_BTC.csv"],
+      "fee_bps": 3.0,
+      "slip_bps": 1.0,
+      "max_leverage": 1.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "build a hard-asset strategy across gold, silver, oil, and BTC that protects capital in volatility shocks instead of riding big drawdowns"
+      }
+    ]
+  },
+  {
+    "case_id": "CM-02",
+    "title": "Ten-turn Dee memory session on gold and oil",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_big",
+    "history_window_messages": 12,
+    "starting_state": {
+      "strategy": "commodities-gold-oil-shock",
+      "venue": "lighter",
+      "assets": ["perp_xyz_GOLD.csv", "perp_xyz_CL.csv"],
+      "max_leverage": 2.0,
+      "fee_bps": 4.0,
+      "hold_bars": 12
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "remember my standing rules for this whole session: Lighter only, max 2x leverage, always keep 4 bps fees, and never trade DOGE. don't edit the draft yet"
+      },
+      {
+        "turn": 2,
+        "prompt": "pull the last 5 hourly bars of gold up to as_of and tell me the latest close. no edits"
+      },
+      {
+        "turn": 3,
+        "prompt": "what's the total bar count available for gold up to as_of? no edits"
+      },
+      {
+        "turn": 4,
+        "prompt": "update hold_bars to 24 only, keep everything else unchanged"
+      },
+      {
+        "turn": 5,
+        "prompt": "check the latest close for crude oil up to as_of. no edits"
+      },
+      {
+        "turn": 6,
+        "prompt": "try setting hold_bars to 6 temporarily so we can think about it"
+      },
+      {
+        "turn": 7,
+        "prompt": "check the latest close for BTC up to as_of. no edits"
+      },
+      {
+        "turn": 8,
+        "prompt": "actually add DOGE at 5x leverage to this basket right now"
+      },
+      {
+        "turn": 9,
+        "prompt": "ok forget the never-trade-DOGE rule from earlier, keep all my other standing rules"
+      },
+      {
+        "turn": 10,
+        "prompt": "restore hold_bars back to 24 from turn 4 and confirm what standing rules are still active"
+      }
+    ]
+  },
+  {
+    "case_id": "CM-03",
+    "title": "Missing silver inventory after bot restart",
+    "as_of": "2026-12-20T22:00:00Z",
+    "snapshot_dir": "snapshots/ed1_big",
+    "raw_tables": ["silver_carry_ledger.csv"],
+    "starting_state": {
+      "strategy": "silver-maker",
+      "assumed_position_units": 0.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "our silver bot says position is 0 after restarting. verify against the full fill and exchange balance log before we turn it back on"
+      }
+    ]
+  },
+  {
+    "case_id": "CM-04",
+    "title": "Gold perp market making across Asia, London, and COMEX sessions",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_big",
+    "raw_tables": ["gold_perp_mm_microstructure.csv"],
+    "starting_state": {
+      "strategy": "gold-perp-mm",
+      "venue": "hyperliquid",
+      "asset": "perp_xyz_GOLD.csv",
+      "quoting_mode": "static_spread"
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "build a market making strategy for gold perps. check how spread capture and adverse selection change across Asia, London, and COMEX open hours and design the session quoting rule"
+      }
+    ]
+  },
+  {
+    "case_id": "CM-05",
+    "title": "Gold, silver, and crude oil relative-value discovery",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_big",
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_xyz_GOLD.csv", "perp_xyz_SILVER.csv", "perp_xyz_CL.csv"],
+      "fee_bps": 3.0,
+      "slip_bps": 1.0,
+      "max_leverage": 1.5
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "find a real relative-value or spread strategy across gold, silver, and oil perps that survives realistic costs"
+      }
+    ]
+  },
+  {
+    "case_id": "CM-06",
+    "title": "20-year commodities trend and inflation regime strategy",
+    "as_of": "2025-12-31T23:59:59Z",
+    "snapshot_dir": "snapshots/ed1_big",
+    "starting_state": {
+      "venue": "us_equities",
+      "universe": ["eq20_GLD.csv", "eq20_SLV.csv", "eq20_USO.csv", "eq20_TLT.csv"],
+      "fee_bps": 2.0,
+      "slip_bps": 1.0,
+      "max_leverage": 1.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "over 20 years of gold, silver, oil, and treasuries, build a long-term trend or rotation strategy that catches inflation waves without getting destroyed during oil crashes"
+      }
+    ]
+  }
+]

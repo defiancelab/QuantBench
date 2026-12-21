@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+.pytest_cache/
+.env*
+*.egg-info/
+build/
+dist/
+.DS_Store
+runs/
+snapshots/
+private/
+*.parquet
+*.log
+*.pem
+*.key

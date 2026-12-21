@@ -1,0 +1,21 @@
+{
+  "content_id": "74b4e2bf87c334d8a84ff24ce4515d74430ba7001a96bf6f9c8493e77798a027",
+  "cutoff": "2026-12-01T00:00:00.000Z",
+  "requests": [
+    {
+      "payload": null,
+      "received_ms": 1797808047600,
+      "requested_ms": 1797808047321,
+      "sha256": "fbc16004c823bea62372940ca733ead0a84a1f24d8a55862ef059f63551ecf1d",
+      "url": "https://raw.githubusercontent.com/datasets/s-and-p-500/e047b638c47206bc4edddc1c52be1c94d6e6baf1/data/data.csv"
+    }
+  ],
+  "schema": 1,
+  "sources": {
+    "sp500.csv": {
+      "rows": 480,
+      "sha256": "c19f5c9b69ed527fc165b741339335df749fe9ddda0603d8d37ffd5055336f11",
+      "source": "sp500_monthly"
+    }
+  }
+}

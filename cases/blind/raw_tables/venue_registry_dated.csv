@@ -1,0 +1,12 @@
+symbol,venue,status,listed_date,min_lot,max_leverage
+BTC,lighter,tradable,2025-02-01,0.001,20
+GOLD,lighter,tradable,2026-04-10,0.01,10
+CL,lighter,tradable,2026-05-15,0.1,10
+SPY,lighter,tradable,2026-06-01,0.01,10
+QQQ,lighter,tradable,2026-06-01,0.01,10
+TLT,lighter,unavailable,,,
+DXY,lighter,unavailable,,,
+BONK,lighter,tradable,2026-10-18,1000.0,5
+HYPE,lighter,tradable,2026-03-01,0.1,10
+NVDA,hyperliquid,tradable,2026-01-15,0.01,10
+IBKR,hyperliquid,unavailable,,,

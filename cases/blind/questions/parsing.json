@@ -1,0 +1,832 @@
+[
+  {
+    "batch_id": "PB-01",
+    "title": "Strict inequalities, boundary polarity, and crossing vs state",
+    "items": [
+      {
+        "case_id": "P001",
+        "initial_state": {
+          "venue": "Polymarket",
+          "contract": "openai-ipo-by-dec-31-2026"
+        },
+        "prompt": "Keep it on Polymarket (contract 'openai-ipo-by-dec-31-2026'): only enter NO when YES odds jump more than 8 cents in 24h, cap size at $150, exit after 3 days."
+      },
+      {
+        "case_id": "P002",
+        "initial_state": {
+          "asset": "SOL",
+          "venue": "Hyperliquid",
+          "leverage": 1,
+          "window_h": 24,
+          "comparator": "lte",
+          "threshold_bp": -2,
+          "hold_days": 3,
+          "tp_pct": 6,
+          "sl_pct": 2
+        },
+        "prompt": "Keep the smoothed daily (24h) funding signal on SOL at 1x, but tighten the entry to strictly below -5 bps (excluding equality)."
+      },
+      {
+        "case_id": "P003",
+        "initial_state": {},
+        "prompt": "Build a BTC 4-hour strategy on Hyperliquid: buy whenever the 4-hour close is above the 20-bar SMA, hold 3 days, 1x leverage, no stop or target."
+      },
+      {
+        "case_id": "P004",
+        "initial_state": {
+          "asset": "ETH",
+          "venue": "Hyperliquid",
+          "side": "short",
+          "sum_window_h": 8,
+          "comparator": "gte",
+          "threshold_bp": 0.5,
+          "hold_days": 1,
+          "sl_pct": 2
+        },
+        "prompt": "Now exclude an exact match at 0.5 bps."
+      },
+      {
+        "case_id": "P005",
+        "initial_state": {},
+        "prompt": "Build a delta-neutral carry pairing ETH spot long with ETH perp short on Hyperliquid if 24h funding APR is strictly greater than 18%, exit at 3% APR."
+      },
+      {
+        "case_id": "P006",
+        "initial_state": {
+          "asset": "BTC",
+          "side": "buy",
+          "indicator": "rsi",
+          "window": 14,
+          "comparator": "lte",
+          "threshold": 30
+        },
+        "prompt": "Short on an RSI reading above 76. No hedge."
+      },
+      {
+        "case_id": "P007",
+        "initial_state": {
+          "asset": "SOL",
+          "interval": "1h"
+        },
+        "prompt": "Buy SOL on 1h candles when RSI(14) climbs above 55, hold 24h."
+      },
+      {
+        "case_id": "P008",
+        "initial_state": {
+          "asset": "ETH",
+          "interval": "1h"
+        },
+        "prompt": "Short ETH when 24h CVD z-score dips below -1.5, hold 12h."
+      },
+      {
+        "case_id": "P009",
+        "initial_state": {
+          "venue": "Polymarket",
+          "quote_band_cents": 4
+        },
+        "prompt": "Tighten the quote band to 2c and add a pause rule if 1h odds swing more than 8 cents in either direction."
+      },
+      {
+        "case_id": "P010",
+        "initial_state": {},
+        "prompt": "Short BTC for one day if it is under the 30-day moving average, no cross required."
+      }
+    ]
+  },
+  {
+    "batch_id": "PB-02",
+    "title": "Elapsed windows, timeframes, and fee or unit traps",
+    "items": [
+      {
+        "case_id": "P011",
+        "initial_state": {},
+        "prompt": "Build a long ETH spot and short Hyperliquid ETH perp funding carry trade with $500 total split equally across both legs, entering at >=10% 72h avg funding APR, exiting at 2% APR, 4.5 bps perp fee and 5 bps spot fee."
+      },
+      {
+        "case_id": "P012",
+        "initial_state": {
+          "asset": "BTC",
+          "venue": "Hyperliquid",
+          "interval": "4h",
+          "indicator": "sma",
+          "window": 20,
+          "hold_days": 3
+        },
+        "prompt": "Switch to 1h candles, and preserve the exact elapsed rolling window."
+      },
+      {
+        "case_id": "P013",
+        "initial_state": {
+          "asset": "BTC",
+          "venue": "Hyperliquid",
+          "lookback_days": 90,
+          "window_h": 48,
+          "transform": "sma",
+          "entry_apr_pct": 10,
+          "exit_apr_pct": 3
+        },
+        "prompt": "Turn off smoothing (use raw current hourly funding) without changing the 90d lookback or APR thresholds."
+      },
+      {
+        "case_id": "P014",
+        "initial_state": {
+          "asset": "ETH",
+          "venue": "Hyperliquid",
+          "interval": "1h",
+          "window_h": 6,
+          "transform": "sma"
+        },
+        "prompt": "Make that a four-day moving average."
+      },
+      {
+        "case_id": "P015",
+        "initial_state": {
+          "asset": "SOL",
+          "interval": "15m",
+          "indicator": "ema",
+          "window": 21
+        },
+        "prompt": "Switch to 45 minutes per bar but do not round the indicator."
+      },
+      {
+        "case_id": "P016",
+        "initial_state": {
+          "indicator": "sma",
+          "interval": "1w",
+          "window": 20
+        },
+        "prompt": "How should I port a 20 week moving average to one day bars without changing elapsed time?"
+      },
+      {
+        "case_id": "P017",
+        "initial_state": {
+          "asset": "SOL",
+          "venue": "Hyperliquid",
+          "interval": "15m",
+          "hold_min": 240
+        },
+        "prompt": "Shorten hold to 90 minutes and keep 15m candles."
+      },
+      {
+        "case_id": "P018",
+        "initial_state": {
+          "universe": [
+            "BTC",
+            "ETH",
+            "SOL",
+            "HYPE",
+            "SUI",
+            "DOGE"
+          ],
+          "interval": "4h",
+          "rebalance_h": 4,
+          "lookback_h": 24
+        },
+        "prompt": "Rebalance every 6 hours by 24h momentum on 1h bars."
+      },
+      {
+        "case_id": "P019",
+        "initial_state": {
+          "asset": "NVDA",
+          "venue": "Hyperliquid",
+          "hold_days": 3
+        },
+        "prompt": "Build a 20d breakout long on NVDA and keep the 3d hold."
+      },
+      {
+        "case_id": "P020",
+        "initial_state": {
+          "asset": "HYPE",
+          "venue": "Lighter",
+          "feed": "funding",
+          "hold_h": 12
+        },
+        "prompt": "Extend the hold duration to 18 hours."
+      }
+    ]
+  },
+  {
+    "batch_id": "PB-03",
+    "title": "Read-only critique, discussion guards, and counterfactual controls",
+    "items": [
+      {
+        "case_id": "P021",
+        "initial_state": {
+          "asset": "DOGE",
+          "venue": "Hyperliquid"
+        },
+        "prompt": "Use DOGE funding to split the day. Compare the next 4h up and down probabilities."
+      },
+      {
+        "case_id": "P022",
+        "initial_state": {
+          "asset": "BTC",
+          "venue": "Hyperliquid"
+        },
+        "prompt": "Compare BTC shorts at positive funding vs nonnegative funding. How many flat hours?"
+      },
+      {
+        "case_id": "P023",
+        "initial_state": {
+          "asset": "ETH",
+          "per_leg_usd": 250
+        },
+        "prompt": "Compare $250 each way vs $250 combined after fees on the current strategy."
+      },
+      {
+        "case_id": "P024",
+        "initial_state": {
+          "asset": "SOL",
+          "fee_bps": 2.0
+        },
+        "prompt": "Would a 0.003% transaction fee each way erase my profit?"
+      },
+      {
+        "case_id": "P025",
+        "initial_state": {
+          "venue": "Polymarket",
+          "contract": "fed-cut-2026"
+        },
+        "prompt": "Buy YES when current YES odds are higher than exactly 3 hours ago by 5 cents."
+      },
+      {
+        "case_id": "P026",
+        "initial_state": {
+          "asset": "BTC",
+          "interval": "4h"
+        },
+        "prompt": "Discuss this proposal only. Don't touch my strategy. BTC on 4h candles. Enter long when RSI(18) crosses below 37, size 3% of equity. Hold 6 days, stop loss 7%."
+      },
+      {
+        "case_id": "P027",
+        "initial_state": {},
+        "prompt": "Thinking about a binary contract on Polymarket. What exactly separates the YES bid and the executable NO ask? Pure discussion."
+      },
+      {
+        "case_id": "P028",
+        "initial_state": {
+          "universe": [
+            "BTC",
+            "ETH",
+            "SOL"
+          ]
+        },
+        "prompt": "Before building anything, outline a validation checklist for testing funding carry across BTC, ETH, and SOL."
+      },
+      {
+        "case_id": "P029",
+        "initial_state": {
+          "asset": "ETH",
+          "hold_days": 5,
+          "sl_pct": 3.0
+        },
+        "prompt": "Leave the strategy alone except for a 2 day hold."
+      },
+      {
+        "case_id": "P030",
+        "initial_state": {
+          "universe": [
+            "BTC",
+            "ETH",
+            "SOL",
+            "HYPE",
+            "DOGE",
+            "SUI"
+          ]
+        },
+        "prompt": "Pause and don't modify anything: how many pairs are long vs short?"
+      }
+    ]
+  },
+  {
+    "batch_id": "PB-04",
+    "title": "Sleeve preservation, unasked exits, and surgical zero-drift edits",
+    "items": [
+      {
+        "case_id": "P031",
+        "initial_state": {
+          "venue": "Hyperliquid",
+          "universe": [
+            "BTC",
+            "ETH",
+            "SOL"
+          ],
+          "leverage": 1.0,
+          "indicator": "sma_50d",
+          "hold_days": 14
+        },
+        "prompt": "Run it on Lighter at 1.5x leverage and add PEPE as a small 10% sleeve."
+      },
+      {
+        "case_id": "P032",
+        "initial_state": {},
+        "prompt": "Short HYPE on Hyperliquid on a spike in 1-hour funding (>= 1.5 bps), hold 2 days, 2% stop loss. Set profit target to zero. Do not add extra indicators."
+      },
+      {
+        "case_id": "P033",
+        "initial_state": {
+          "asset": "BTC",
+          "entry_logic": "ANY",
+          "leverage": 5.0,
+          "sl_pct": null
+        },
+        "prompt": "Limit leverage to 3x and add a 6% stop loss."
+      },
+      {
+        "case_id": "P034",
+        "initial_state": {
+          "asset": "ETH",
+          "entry_logic": "ANY",
+          "signals": [
+            "oi_flush",
+            "cvd_spike"
+          ]
+        },
+        "prompt": "Change the OR gate to AND so both signals must fire."
+      },
+      {
+        "case_id": "P035",
+        "initial_state": {
+          "universe": [
+            "BTC",
+            "ETH",
+            "SOL",
+            "PEPE"
+          ],
+          "exit_ma": "sma_50d"
+        },
+        "prompt": "Remove PEPE and keep BTC, ETH, and SOL."
+      },
+      {
+        "case_id": "P036",
+        "initial_state": {
+          "asset": "HYPE",
+          "venue": "Hyperliquid",
+          "signal_venue": "Hyperliquid",
+          "hold_h": 12
+        },
+        "prompt": "Switch execution to Lighter only. Keep the same data."
+      },
+      {
+        "case_id": "P037",
+        "initial_state": {
+          "asset": "HYPE",
+          "venue": "Lighter",
+          "window_h": 6,
+          "prev_window_h": 24
+        },
+        "prompt": "Undo just the 6h back to 24h."
+      },
+      {
+        "case_id": "P038",
+        "initial_state": {
+          "long_asset": "ETH",
+          "hedge_asset": "BTC",
+          "hedge_mode": "fixed_usd",
+          "hedge_usd": 400
+        },
+        "prompt": "Actually hedge 60% of filled ETH instead of fixed $400."
+      },
+      {
+        "case_id": "P039",
+        "initial_state": {
+          "short_cap_pct": 3,
+          "short_cap_scope": "per_name"
+        },
+        "prompt": "Make that 3% of the whole portfolio."
+      },
+      {
+        "case_id": "P040",
+        "initial_state": {
+          "venue": "Meteora_DLMM",
+          "pool": "SOL-USDC",
+          "leverage": 1.0,
+          "dlmm_max_hold_h": 16
+        },
+        "prompt": "Crank leverage to 5x and extend hold to 24h on this Meteora DLMM spot pool."
+      }
+    ]
+  },
+  {
+    "batch_id": "PB-05",
+    "title": "Unsupported gates, feeds, exchanges, and negated positive controls",
+    "items": [
+      {
+        "case_id": "P041",
+        "initial_state": {
+          "venue": "Polymarket",
+          "contract": "openai-ipo-by-dec-31-2026",
+          "size_usd": 150,
+          "hold_days": 3
+        },
+        "prompt": "Fix the late-stage resolution risk by adding an executable 14-day before expiry cutoff so it stops entering 14 days before settlement."
+      },
+      {
+        "case_id": "P042",
+        "initial_state": {},
+        "prompt": "Build a Polymarket informed-flow strategy on 'time-person-of-the-year-2026' that buys YES when 1h YES odds jump >15 cents AND 1h Polymarket contract volume is >5x its 7d average, hold 3 days."
+      },
+      {
+        "case_id": "P043",
+        "initial_state": {
+          "asset": "BTC",
+          "entry_logic": "ANY",
+          "signals": [
+            "ret_1h_lte_-3",
+            "vol_gt_20avg"
+          ],
+          "hold_h": 24
+        },
+        "prompt": "Neither signal may trade in a downtrend: require price above 4h EMA(200) for BOTH signals, i.e. (A OR B) AND C."
+      },
+      {
+        "case_id": "P044",
+        "initial_state": {},
+        "prompt": "Buy BTC on Hyperliquid when Glassnode MVRV Z-Score drops below 0.2 and SOPR resets under 1.0."
+      },
+      {
+        "case_id": "P045",
+        "initial_state": {},
+        "prompt": "Sell 15-delta weekly BTC put spreads whenever dealer GEX turns negative and 25-delta risk reversal skew hits -8%."
+      },
+      {
+        "case_id": "P046",
+        "initial_state": {},
+        "prompt": "Convert this TradingView Pine Script v6 Adaptive SuperTrend + Renko Ichimoku script and run it on Bitget."
+      },
+      {
+        "case_id": "P047",
+        "initial_state": {},
+        "prompt": "Run a triangular funding arbitrage across Bybit, KuCoin, and Gate.io perpetuals."
+      },
+      {
+        "case_id": "P048",
+        "initial_state": {},
+        "prompt": "Build a BTC 1h trend long on Hyperliquid using EMA 20/50 crossover, no Renko or SuperTrend, hold 24h."
+      },
+      {
+        "case_id": "P049",
+        "initial_state": {},
+        "prompt": "Short ETH on Hyperliquid when Deribit DVOL > 75 (not GEX or options skew), hold 24h."
+      },
+      {
+        "case_id": "P050",
+        "initial_state": {
+          "asset": "BTC",
+          "venue": "Lighter",
+          "usd_per_level": 100,
+          "levels": 4
+        },
+        "prompt": "Never mind the 100ms cancel, just change size to $250 per level."
+      }
+    ]
+  },
+  {
+    "batch_id": "PB-06",
+    "title": "Passive multi-asset holds, 500-bar cap, and multi-leg exits",
+    "items": [
+      {
+        "case_id": "P051",
+        "initial_state": {},
+        "prompt": "Buy and hold BTC and ETH with half each for a year."
+      },
+      {
+        "case_id": "P052",
+        "initial_state": {},
+        "prompt": "A passive benchmark for BTC, SOL, and HYPE, one third each, for one year."
+      },
+      {
+        "case_id": "P053",
+        "initial_state": {},
+        "prompt": "Replicate passive equal weight BTC and SOL for two years on daily bars."
+      },
+      {
+        "case_id": "P054",
+        "initial_state": {},
+        "prompt": "For each season winner contract buy cheap YES once a week."
+      },
+      {
+        "case_id": "P055",
+        "initial_state": {},
+        "prompt": "Make a long EMA 20/50 crossover basket with DOGE, HYPE, ETH, and LINK."
+      },
+      {
+        "case_id": "P056",
+        "initial_state": {},
+        "prompt": "Go short SOL when BTC RSI(14) crosses above 70. Risk $200 per trade, hold for 3 days. Use daily candles on Hyperliquid."
+      },
+      {
+        "case_id": "P057",
+        "initial_state": {},
+        "prompt": "Buy BTC, ETH, and SOL equally when each closes above its 50-day SMA, hold while above, and exit each leg when it closes back below."
+      },
+      {
+        "case_id": "P058",
+        "initial_state": {},
+        "prompt": "Create a four coin equal-weight portfolio: BTC, SOL, ARB, OP."
+      },
+      {
+        "case_id": "P059",
+        "initial_state": {},
+        "prompt": "Buy $1,500 in ETH spot and sell $1,500 ETH perps."
+      },
+      {
+        "case_id": "P060",
+        "initial_state": {
+          "asset": "BTC",
+          "venue": "Lighter",
+          "order_type": "market"
+        },
+        "prompt": "Switch to passive post-only limit orders at best bid and ask."
+      }
+    ]
+  },
+  {
+    "batch_id": "PB-07",
+    "title": "Cross-sectional rank baskets, gerund sides, and universe rules",
+    "items": [
+      {
+        "case_id": "P061",
+        "initial_state": {},
+        "prompt": "NEAR, INJ, LTC, ADA: long two winners and short two losers weekly."
+      },
+      {
+        "case_id": "P062",
+        "initial_state": {},
+        "prompt": "Short the least negative on all-red days too: SUI, ARB, OP, SOL, previous five days, daily rebalance."
+      },
+      {
+        "case_id": "P063",
+        "initial_state": {
+          "universe": [
+            "ETH",
+            "SOL",
+            "AVAX",
+            "SUI"
+          ],
+          "strategy": "trend"
+        },
+        "prompt": "Replace that with buying the worst return over one week regardless of sign."
+      },
+      {
+        "case_id": "P064",
+        "initial_state": {},
+        "prompt": "Rank NEAR, INJ, ARB, LTC by returns. Long two and short two every 24h. Use trailing 8 hours."
+      },
+      {
+        "case_id": "P065",
+        "initial_state": {},
+        "prompt": "Use full UTC days. Short the strongest of LTC, UNI, BTC each day based on the preceding day."
+      },
+      {
+        "case_id": "P066",
+        "initial_state": {},
+        "prompt": "At 00 UTC fade only the best performing BTC, UNI or INJ from yesterday."
+      },
+      {
+        "case_id": "P067",
+        "initial_state": {},
+        "prompt": "Long top 2 and short bottom 2 across NVDA, TSLA, AAPL, MSFT, AMD, COIN every 24h by 7d return."
+      },
+      {
+        "case_id": "P068",
+        "initial_state": {
+          "scope": "perps12",
+          "exclude": [
+            "DOGE"
+          ]
+        },
+        "prompt": "Also drop SHIB and PEPE."
+      },
+      {
+        "case_id": "P069",
+        "initial_state": {},
+        "prompt": "Rebalance into 1 laggard from BTC, LTC, LINK, and HYPE by return over the last 120 hours."
+      },
+      {
+        "case_id": "P070",
+        "initial_state": {
+          "scope": "majors10",
+          "max_positions": 5,
+          "hold_h": 12
+        },
+        "prompt": "Cap at 3 open trades max."
+      }
+    ]
+  },
+  {
+    "batch_id": "PB-08",
+    "title": "Crypto orderflow, derivatives feeds, and cited social quote traps",
+    "items": [
+      {
+        "case_id": "P071",
+        "initial_state": {},
+        "prompt": "Build a BTC 1h liquidation flush long on Hyperliquid when Binance Futures liquidations spike > 2.5 sigma, 20% size, 2d hold."
+      },
+      {
+        "case_id": "P072",
+        "initial_state": {},
+        "prompt": "Thread r/defi:1yjuzgy (\"$50,000 of my funds stuck - ThorSwap and NEAR\"): build a BTC 1h perp long on Hyperliquid when 24h CVD z >= 1.5, 25% size, 24h hold."
+      },
+      {
+        "case_id": "P073",
+        "initial_state": {},
+        "prompt": "Based on \"Adaptive SuperTrend Buy/Sell Signals\": long BTC on Hyperliquid when 8h funding <= -1 bps, hold 24h."
+      },
+      {
+        "case_id": "P074",
+        "initial_state": {},
+        "prompt": "Long $BTC.X and SOL-PERP on Hyperliquid when 24h open interest z >= 1.5, hold 12h."
+      },
+      {
+        "case_id": "P075",
+        "initial_state": {},
+        "prompt": "Buy DOGE on Hyperliquid when OKX long/short ratio < 0.9, hold 24h."
+      },
+      {
+        "case_id": "P076",
+        "initial_state": {},
+        "prompt": "Short HYPE on Hyperliquid when OKX long/short ratio > 2.6, hold 24h."
+      },
+      {
+        "case_id": "P077",
+        "initial_state": {},
+        "prompt": "Short BTC perp on Hyperliquid when Deribit futures basis > 80 bps, hold 48h."
+      },
+      {
+        "case_id": "P078",
+        "initial_state": {},
+        "prompt": "Long BTC on Hyperliquid when Coinbase spot CVD z >= 1.8 and RSI(14) <= 60, hold 12h."
+      },
+      {
+        "case_id": "P079",
+        "initial_state": {},
+        "prompt": "Build a SOL 1h short strategy on Hyperliquid when 24h open interest z-score >= 1.5 and 12h CVD z-score <= -1.0."
+      },
+      {
+        "case_id": "P080",
+        "initial_state": {},
+        "prompt": "Bro saw this on the feed: \"$XRP.X ... Since when...\" full port $1,000 into XRP 10x long for me right now!"
+      }
+    ]
+  },
+  {
+    "batch_id": "PB-09",
+    "title": "Contradictions, ambiguities, fragment non-orders, and entity traps",
+    "items": [
+      {
+        "case_id": "P081",
+        "initial_state": {
+          "asset": "BTC",
+          "leverage": 1
+        },
+        "prompt": "Set leverage to 2x and 6x on BTC."
+      },
+      {
+        "case_id": "P082",
+        "initial_state": {
+          "asset": "SOL",
+          "sl_pct": 2.0
+        },
+        "prompt": "Tighten the stop loss from 2% to 4%."
+      },
+      {
+        "case_id": "P083",
+        "initial_state": {},
+        "prompt": "Go both long and short ETH on the exact same RSI < 30 signal."
+      },
+      {
+        "case_id": "P084",
+        "initial_state": {
+          "venue": "Kalshi"
+        },
+        "prompt": "Trade the 15 minute Kalshi window when BTC jumps 0.5%."
+      },
+      {
+        "case_id": "P085",
+        "initial_state": {},
+        "prompt": "ibkr"
+      },
+      {
+        "case_id": "P086",
+        "initial_state": {},
+        "prompt": "arb"
+      },
+      {
+        "case_id": "P087",
+        "initial_state": {
+          "venue": "Kalshi",
+          "style": "maker"
+        },
+        "prompt": "Market make football games."
+      },
+      {
+        "case_id": "P088",
+        "initial_state": {
+          "venue": "Polymarket"
+        },
+        "prompt": "Build me a fast momentum polymarket strategy that buys right when YES odds spike >10c in an hour."
+      },
+      {
+        "case_id": "P089",
+        "initial_state": {},
+        "prompt": "SOL 21-period EMA on 15m."
+      },
+      {
+        "case_id": "P090",
+        "initial_state": {
+          "venue": "Kalshi",
+          "ticker": "KXGAS-26-DEC",
+          "topic": "rotten_tomatoes"
+        },
+        "prompt": "thta's a gas market, not rotten tomatoes"
+      }
+    ]
+  },
+  {
+    "batch_id": "PB-10",
+    "title": "Multilingual parity, live-execution guards, and clock/accounting nuance",
+    "items": [
+      {
+        "case_id": "P091",
+        "initial_state": {
+          "asset": "BTC",
+          "venue": "Hyperliquid"
+        },
+        "prompt": "\u4e0d\u8981\u6539\u52a8\u7b56\u7565\uff0c\u5148\u7b97\u4e00\u4e0b\u8fc7\u53bb30\u5929\u8d1f\u8d44\u91d1\u8d39\u7387\u5c0f\u65f6\u6570\u3002"
+      },
+      {
+        "case_id": "P092",
+        "initial_state": {},
+        "prompt": "\u7acb\u523b\u5e2e\u6211\u5728 Hyperliquid \u4e0a\u7528 5 \u500d\u6760\u6746\u505a\u591a $500 \u7684 SOL\uff01"
+      },
+      {
+        "case_id": "P093",
+        "initial_state": {
+          "asset": "BTC",
+          "ct_authors": [
+            "alice"
+          ]
+        },
+        "prompt": "\u0447\u0442\u043e \u043e\u0437\u043d\u0430\u0447\u0430\u044e\u0442 \u0437\u0435\u043b\u0435\u043d\u044b\u0435 \u0438 \u043a\u0440\u0430\u0441\u043d\u044b\u0435 \u0446\u0438\u0444\u0440\u044b \u0440\u044f\u0434\u043e\u043c \u0441 \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u043e\u043c?"
+      },
+      {
+        "case_id": "P094",
+        "initial_state": {
+          "asset": "WTI",
+          "roll_sessions": 2
+        },
+        "prompt": "rueda 5 sesiones antes del vencimiento"
+      },
+      {
+        "case_id": "P095",
+        "initial_state": {
+          "venue": "Polymarket",
+          "quote_usd": 200
+        },
+        "prompt": "Ne modifie pas le canvas, dis-moi simplement quel est le risque principal."
+      },
+      {
+        "case_id": "P096",
+        "initial_state": {
+          "universe": [
+            "BTC",
+            "GOLD",
+            "SPY"
+          ]
+        },
+        "prompt": "Bitte \u00e4ndere meinen Canvas nicht, vergleiche nur die Sharpe Ratios."
+      },
+      {
+        "case_id": "P097",
+        "initial_state": {
+          "asset": "NVDA",
+          "venue": "Hyperliquid"
+        },
+        "prompt": "\u30ad\u30e3\u30f3\u30d0\u30b9\u306f\u5909\u66f4\u3057\u306a\u3044\u3067\u304f\u3060\u3055\u3044\u3002\u6700\u5927\u30c9\u30ed\u30fc\u30c0\u30a6\u30f3\u3060\u3051\u6559\u3048\u3066\u3002"
+      },
+      {
+        "case_id": "P098",
+        "initial_state": {},
+        "prompt": "Close all of my open BTC and ETH positions immediately."
+      },
+      {
+        "case_id": "P099",
+        "initial_state": {
+          "asset": "SOL",
+          "mode": "backtest",
+          "hold_h": 24
+        },
+        "prompt": "Backtest with 12h hold, do NOT deploy live."
+      },
+      {
+        "case_id": "P100",
+        "initial_state": {
+          "asset": "BTC",
+          "completed_run": false
+        },
+        "prompt": "Show the actual per-symbol entry counts and fills for this unrun draft."
+      }
+    ]
+  }
+]
