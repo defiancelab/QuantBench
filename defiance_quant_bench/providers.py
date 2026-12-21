@@ -1117,7 +1117,10 @@ class LocalDefianceProvider(SnapshotProvider):
             dee_app_dir
             or os.environ.get(
                 "DQB_DEE_APP",
-                pinned if pinned.exists() else workspace / "dee/pods/us-east/app",
+                pinned
+                if pinned.exists()
+                else Path(__file__).resolve().parents[1]
+                / "snapshots/replay-v2/engines",
             )
         )
         self.studio_app_dir = Path(
@@ -1132,6 +1135,9 @@ class LocalDefianceProvider(SnapshotProvider):
 
     def _pinned_module(self, name):
         path = self.dee_app_dir / (name + ".py")
+        require(
+            path.is_file() and not path.is_symlink(), "Missing or linked native module"
+        )
         code = path.read_bytes()
         require(
             digest(code) == PINS["engines"][path.name],

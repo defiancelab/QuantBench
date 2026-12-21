@@ -12,7 +12,9 @@ Give foundation models the same trader requests, research tools, dated evidence 
 
 Of the 70 families, 39 use market observations without scenario inputs, 29 use simulated scenarios in whole or part, and two test conversational memory. The 39 forward evaluations overlap those groups. Nine include some simulated inputs. [Coverage](docs/COVERAGE.md) identifies the groups. Controls test the measuring system. They do not establish a model ranking.
 
-## Get the data
+## Run the full panel from a clone
+
+A checkout of `main` includes the [market files](snapshots/ed1_verified/), [recorded books](snapshots/rolling-books/), [Lighter and Binance tapes](snapshots/replay-v2/flow/) and the [two pinned replay modules](snapshots/replay-v2/engines/). It needs no sibling repository, extra data download, Git LFS or exchange credentials. The separate archive below is an alternative for data-only use.
 
 [Download the 57 MiB archive](https://github.com/defiancelab/quant-bench/releases/download/ed1-pilot.1/quant-bench-ed1-data.tar.gz) · [Checksums](data/SHA256SUMS) · [Data inventory](data/README.md) · [Provenance and limitations](docs/INTEGRITY.md)
 
@@ -24,19 +26,17 @@ cd quant-bench
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install --no-deps --require-hashes --only-binary=:all: -r requirements-operator.lock
-python3 scripts/edition.py fetch
 python3 scripts/edition.py verify
 docker build -t defiance-quant-bench-python:local-v2 sandbox
-python3 -B -m defiance_quant_bench.cli preflight --preset portable
+python3 scripts/edition.py engines
+python3 -B -m defiance_quant_bench.cli preflight --preset all
 ```
 
-Portable runs cover 69 research families and all 100 parsing items. They receive a subset score. Full evaluation also needs the two pinned native Lighter replay modules. The separate download requires read access to `defiancelab/dee`. This benchmark never calls Dee to plan, repair or judge a submission.
+After installing the operator dependencies and building the Docker image, run the full offline checks. No Dee service plans, repairs or judges a submission. The optional `portable` subset excludes one native-replay case. Only the full panel can receive a headline.
 
 ```sh
-python3 scripts/edition.py engines
 python3 scripts/audit_inputs.py
-python3 -B -m defiance_quant_bench.cli demo --strict
-python3 -B -m unittest discover -s tests -v
+DQB_STRICT_CONTROLS=1 python3 -B -m unittest discover -s tests -v
 ```
 
 ## Run a pilot

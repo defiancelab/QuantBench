@@ -2,14 +2,15 @@
 
 [Release](https://github.com/defiancelab/quant-bench/releases/tag/ed1-pilot.1) · [Archive](https://github.com/defiancelab/quant-bench/releases/download/ed1-pilot.1/quant-bench-ed1-data.tar.gz) · [SHA256SUMS](SHA256SUMS)
 
-The archive is 59,784,206 bytes and requires repository access. It contains research and evaluation dates. Keep it on the controller, outside every model workspace. It contains no answer bank, reference programs, account secrets or private replay engine source.
+All 105 data files and both pinned native replay modules are already tracked in [the operator checkout](../snapshots/). No additional download is needed for a standard clone.
+
+The separate data-only archive is 59,784,206 bytes and requires repository access. It contains research and evaluation dates. Keep it on the controller, outside every model workspace. It contains no answer bank, reference programs, account secrets or private replay engine source.
 
 ```sh
-python3 scripts/edition.py fetch
 python3 scripts/edition.py verify
 ```
 
-If you downloaded the archive separately, use `python3 scripts/edition.py fetch --archive /path/to/quant-bench-ed1-data.tar.gz`. The installer checks the digest before unpacking, reads an exact inventory into a temporary directory, and verifies the input manifest and individual hashes. An existing complete install is verified in place. A partial installation stops. Choose a fresh directory with `--root` before the subcommand to preserve older files.
+To test a separate download in a new directory, run `python3 scripts/edition.py --root /path/to/fresh-root fetch --archive /path/to/quant-bench-ed1-data.tar.gz`. Omit `--archive` to download directly with authenticated GitHub CLI. The installer checks the digest before unpacking, reads an exact inventory into a temporary directory, and verifies the input manifest and individual hashes. An existing complete install is verified in place. A partial installation stops. Choose a fresh directory with `--root` before the subcommand to preserve older files.
 
 | Directory in the compressed file | Contents |
 | --- | --- |
@@ -36,4 +37,4 @@ If you downloaded the archive separately, use `python3 scripts/edition.py fetch 
 
 The separately committed `cases/blind/raw_tables/` contains 58 simulated CSVs with 76,075 rows and one text exercise. These fixtures are reproducible with `python3 -m private_grader.build_scenarios /new/empty/destination`, where the destination must not already exist. The fixed research bank references 38 of these 59 files. They are excluded from the count of market observations.
 
-The optional `engines` command verifies two modules at [the frozen engine revision](https://github.com/defiancelab/dee/commit/3427dbb31b82b22f98692c62815ea3d1256ae14c). Their hashes, the market edition identity and the raw fixture pins are in [input-pins.json](../defiance_quant_bench/resources/input-pins.json). See [integrity notes](../docs/INTEGRITY.md) before using any results.
+The `engines` command verifies the included modules locally. For an alternate install root, it copies them from this checkout. They match [the frozen engine revision](https://github.com/defiancelab/dee/commit/3427dbb31b82b22f98692c62815ea3d1256ae14c). Their hashes, the market edition identity and the raw fixture pins are in [input-pins.json](../defiance_quant_bench/resources/input-pins.json). See [integrity notes](../docs/INTEGRITY.md) before using any results.

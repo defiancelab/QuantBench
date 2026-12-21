@@ -1,6 +1,6 @@
 # Edition 1 integrity notes
 
-**Use this edition for a private pilot.** The historical sample ends on December 20, 2026 at 23:00 UTC. Results are conditional on these instruments, samples and execution assumptions. The [download](../data/README.md) is for the controller. [Per-case coverage](../data/coverage.json) includes each assigned table, visible count and the aligned calendar for each bar-based forward evaluation.
+**Use this edition for a private pilot.** The historical sample ends on December 20, 2026 at 23:00 UTC. Results are conditional on these instruments, samples and execution assumptions. The [included files and separate download](../data/README.md) are for the controller. [Per-case coverage](../data/coverage.json) includes each assigned table, visible count and the aligned calendar for each bar-based forward evaluation.
 
 ## What changed in the audit
 
@@ -36,7 +36,7 @@ Times are UTC and intervals are half-open. An observation is usable only after i
 
 ## Native market making
 
-The Lighter operator supplies `dee_lighter_ladder.py` and `dee_lighter_tape.py` from [a pinned source revision](https://github.com/defiancelab/dee/commit/3427dbb31b82b22f98692c62815ea3d1256ae14c). The controller imports only verified source bytes and provides the loader with the three allowlisted inputs for that date. The locked comparison uses the first ten minutes UTC of September 20 and September 21, 2026 respectively.
+The [benchmark checkout](../snapshots/replay-v2/engines/) includes exact copies of `dee_lighter_ladder.py` and `dee_lighter_tape.py` from [a pinned source revision](https://github.com/defiancelab/dee/commit/3427dbb31b82b22f98692c62815ea3d1256ae14c). The controller imports only verified source bytes and provides the loader with the three allowlisted inputs for that date. The locked comparison uses the first ten minutes UTC of September 20 and September 21, 2026 respectively.
 
 | Sample | L2 observations | Trade prints | Binance leader updates |
 | --- | ---: | ---: | ---: |

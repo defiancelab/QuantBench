@@ -144,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
     p_demo.add_argument(
         "--offline-only",
         action="store_true",
-        help="Skip cases requiring private local L2 Parquet shards",
+        help="Run the compatibility subset without the native L2 module",
     )
 
     p_cov = sub.add_parser(
@@ -216,7 +216,7 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument(
         "--offline-only",
         action="store_true",
-        help="Disallow the private L2 provider. Any selection containing CP-03 then requires a different selection.",
+        help="Disallow the native L2 provider. Select a panel without CP-03.",
     )
     p_run.add_argument(
         "--live",

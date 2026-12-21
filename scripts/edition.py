@@ -146,7 +146,7 @@ def fetch(root, archive=None):
 
 
 def fetch_engines(root, source=None):
-    """Explicit opt-in for operators with access. Do not redistribute engine code."""
+    """Verify the two included native modules or copy them to a separate install."""
     with exclusive(root, "install"), tempfile.TemporaryDirectory(dir=root) as td:
         target = root / "replay-v2/engines"
         require(
@@ -156,20 +156,18 @@ def fetch_engines(root, source=None):
         staged.mkdir(mode=0o700)
         for name in REPLAY:
             if target.is_dir():
-                data = (target / name).read_bytes()
-            elif source:
-                data = (source / name).read_bytes()
-            else:
-                endpoint = f"repos/defiancelab/dee/contents/pods/us-east/app/{name}?ref={SOURCE}"
-                data = subprocess.check_output(
-                    [
-                        "gh",
-                        "api",
-                        "-H",
-                        "Accept: application/vnd.github.raw+json",
-                        endpoint,
-                    ]
+                require(
+                    (target / name).is_file() and not (target / name).is_symlink(),
+                    "Missing or linked native engine",
                 )
+                data = (target / name).read_bytes()
+            else:
+                origin = source or ROOT / "snapshots/replay-v2/engines"
+                require(
+                    (origin / name).is_file() and not (origin / name).is_symlink(),
+                    "Missing pinned engine. Restore the benchmark checkout or specify --from-directory.",
+                )
+                data = (origin / name).read_bytes()
             require(
                 digest(data) == PINS["engines"][name],
                 "Unexpected engine bytes: " + name,

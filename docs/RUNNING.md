@@ -5,25 +5,25 @@ These commands are for the independent operator in a checkout of the private ben
 ## Validate before spending
 
 ```sh
-python3 scripts/edition.py fetch
 python3 scripts/edition.py verify
 python3 scripts/question_index.py --check
-python3 scripts/audit_inputs.py --portable
+python3 scripts/audit_inputs.py
 python3 -B -m defiance_quant_bench.cli preflight --preset pm-books
-DQB_PORTABLE_CI=1 DQB_STRICT_CONTROLS=1 python3 -B -m unittest discover -s tests -v
+DQB_STRICT_CONTROLS=1 python3 -B -m unittest discover -s tests -v
 ```
 
-The portable verification above requires Docker and the numerical packages. The optional Studio parity check also needs a separate app checkout. CI runs a basic interface job without data, then a portable job that must verify the archive first. When the engine modules are available, run the full checks below without `DQB_PORTABLE_CI`.
+All input and native engine files are included on `main`. The full CI job starts with a clean checkout and no provider credentials. It verifies the market files, installs the operator dependencies, builds the isolated worker, compares the independent coverage report and runs the strict tests. The interfaces job uses a sparse checkout to test the runtime wheel without market assets.
+
+For a standalone operator summary, use the following commands.
 
 ```sh
 python3 scripts/edition.py engines
 python3 -B -m defiance_quant_bench.cli preflight --preset all --details
 python3 scripts/audit_inputs.py --output coverage-check.json
 python3 -B -m defiance_quant_bench.cli demo --strict
-python3 -B -m unittest discover -s tests -v
 ```
 
-The native engine installer takes a specific approved commit. For offline installation, use `python3 scripts/edition.py engines --from-directory /path/to/pinned/modules`. A mismatch or missing dependency stops the full panel. Use `demo --strict --offline-only` to check the 69-family portable subset. Controls use scripted submissions and real replay engines. They make no calls to foundation models. The complete control audit also streams every locked visible decision one bar at a time.
+`engines` checks the included source bytes. No separate Dee access is required. A mismatch or missing dependency stops the full panel. Use `demo --strict --offline-only` to check the 69-family compatibility subset. Controls use scripted submissions and real replay engines. They make no calls to foundation models. The complete control audit streams every locked visible decision one bar at a time. The optional Studio compiler parity test requires a separate app checkout and is outside the scoring path.
 
 | Preset | Research families | Parsing items | Needs native Lighter modules |
 | --- | ---: | ---: | --- |
