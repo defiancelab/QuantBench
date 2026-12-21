@@ -38,6 +38,16 @@ python3 -B -m defiance_quant_bench.cli demo --strict
 
 `--cases CP-01,PM-X1,PB-01` replaces a preset with specific family or batch IDs. A batch ID always selects its ten items. Use `preflight` with the same selection as the intended run. The portable and recorded-book presets do not generate a full leaderboard score.
 
+## Rehearse the full controller offline
+
+```sh
+python3 scripts/verify_operator.py runs/controls-1
+```
+
+Choose a fresh destination. The script drives the same API journal and grader with scripted responses in place of paid requests. It runs the intentionally broken and positive controls separately, resumes both, checks that no requests repeat and checks that a second set of weights leaves the original submissions and grades intact. The controller writes both sets of private traces, plus `checks.json` and `paired.json`. Keep these out of contestant workspaces and model rankings.
+
+The Edition 1 reference completed 70 research families and all 100 parsing requests. The primary score was 92.8057. Holding the submissions fixed and weighting outcomes at 40% gave 88.4892. The broken control scored zero in both runs. These are reference checks on the measurement system. Do not use those scores as pass thresholds for models.
+
 ## API trials
 
 Set `MODEL_ID` to the provider's exact model name. Use the matching key environment variable for the intended endpoint. The runner supports OpenRouter, OpenAI, Anthropic, DeepSeek, Orbio and an explicitly configured compatible HTTPS endpoint. An endpoint override requires the explicit key variable. Do not pass key values in command arguments. Hardware controls and local adapter tests do not certify that every provider accepts every model or effort setting.

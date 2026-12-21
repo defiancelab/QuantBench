@@ -12,18 +12,19 @@ jobs:
   interfaces:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
             !/snapshots/
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - run: python3 -B -m unittest discover -s tests -v
       - run: python3 scripts/question_index.py --check
+      - run: python3 scripts/verify_operator.py --help
       - run: python3 -B -m defiance_quant_bench.cli coverage
       - run: python3 -B -m defiance_quant_bench.cli verify defiance_quant_bench/resources/example
       - name: Inspect runtime wheel boundary
@@ -37,10 +38,10 @@ jobs:
     env:
       DQB_STRICT_CONTROLS: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Verify the market inventory and pinned replay modules

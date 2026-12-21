@@ -39,6 +39,8 @@ python3 scripts/audit_inputs.py
 DQB_STRICT_CONTROLS=1 python3 -B -m unittest discover -s tests -v
 ```
 
+For a [complete offline rehearsal](docs/RUNNING.md#rehearse-the-full-controller-offline), run `python3 scripts/verify_operator.py runs/controls-1` in a fresh output directory. It verifies the saved submissions, resume behavior, scoring and model comparison without a provider key.
+
 ## Run a pilot
 
 A dry run lists the panel and does not contact the provider. See [Running](docs/RUNNING.md) before enabling any model calls. The parsing-only panel works without a market download. Use `pm-books` to test the extra prediction-market task.

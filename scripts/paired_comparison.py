@@ -146,6 +146,11 @@ def compare(reference, candidate):
     other, b, right = load_run(candidate)
     require(ident == other, "Different panels, environments, grading or temperature")
     require(a["run_id"] != b["run_id"], "Use two distinct runs")
+    controls = a["provider"] == "offline-control"
+    require(
+        controls == (b["provider"] == "offline-control"),
+        "Keep controls out of model comparisons",
+    )
     result = stability(left, right)
     require(
         abs(result["candidate_minus_reference"] - (b["score"] - a["score"])) <= 0.00011,
@@ -153,6 +158,7 @@ def compare(reference, candidate):
     )
     return {
         "method": "paired-panel-v1",
+        "controls_only": controls,
         "draws": DRAWS,
         "seed": SEED,
         "weights": SKILL_WEIGHTS,

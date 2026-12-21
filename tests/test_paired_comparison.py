@@ -54,6 +54,15 @@ class ComparisonTests(unittest.TestCase):
     def test_mismatched_or_incomplete_runs_fail(self):
         base, new = outcomes(), outcomes()
         new.pop("P-0-1")
+        with patch(
+            "scripts.paired_comparison.load_run",
+            side_effect=[
+                ("same", {"run_id": "a", "provider": "offline-control"}, base),
+                ("same", {"run_id": "b", "provider": "real"}, base),
+            ],
+        ):
+            with self.assertRaisesRegex(ValueError, "Keep controls"):
+                compare("a", "b")
         with self.assertRaisesRegex(ValueError, "Different questions"):
             stability(base, new)
         with self.assertRaisesRegex(ValueError, "equal-size"):
