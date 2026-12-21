@@ -1,0 +1,658 @@
+{
+  "content_id": "11e1ef50b01b4af7239ee436a8db852b2d0bceffc9120cbae6bd026603dc01b1",
+  "cutoff": "2026-12-20T23:00:00.000Z",
+  "cutoff_ms": 1797807600000,
+  "errors": [],
+  "in_sample_as_of": "2026-11-20T23:00:00.000Z",
+  "in_sample_as_of_ms": 1795215600000,
+  "provenance": {
+    "original_manifest_sha256": "aa05420ce3eebc9f753ea358ea2341d4a3f5de6b09a1759a07f98cee1a0f4094",
+    "quarantined_fx_ranges": {
+      "fx_AUDUSD.csv": 105,
+      "fx_EURUSD.csv": 78,
+      "fx_GBPUSD.csv": 67,
+      "fx_USDCAD.csv": 86,
+      "fx_USDCHF.csv": 72,
+      "fx_USDJPY.csv": 173
+    },
+    "supplemental_inputs": {
+      "dlmm-1h.json.gz": "71c38b34e3a7741d96975cc8f386253a23f77ab5ec799eb027c9b3a0fe91d76c",
+      "eq20_AAPL.csv": "289051419f4ec74bfa1504a344381030625f27350181328283b047c258734d1d",
+      "eq20_AMD.csv": "8184bd491b869b135732f7aa42200c610f971b9f7f31372c4bcc31c538cffccc",
+      "eq20_AMZN.csv": "3820c8ac820f103749c3cc2cf9202f7d5540327488590938aade19921e3eef5b",
+      "eq20_CAT.csv": "c480fb23cd944298acf1b699e4dcca43ee342c91f30ea89fee2df4b645648637",
+      "eq20_COST.csv": "3339caa12b1c6695caf9991d5acd640d4dc167243605018796ca414b0a45d4f3",
+      "eq20_GLD.csv": "448ca73db1c24e95496aa4c3072a5059870c710f6dabe5d74de17580b0dac68f",
+      "eq20_GOOGL.csv": "d4d84049a748a1cc2114251242d1724cf780534243da6bdacb4019d460e5a655",
+      "eq20_IWM.csv": "02788c5a6ae23a3059c3cf6c1ed6911393d06e3ea2e0ebe28ce1b6edb05d97f0",
+      "eq20_JPM.csv": "0683bc6cd9f2e4c2475456c41a472c866feb8da4743411b621dbe7a50fafdac2",
+      "eq20_LLY.csv": "0e494da5cb11cb78daf3686c9ed7b40ade3c91e9eefd31e854414143f47f44ce",
+      "eq20_MSFT.csv": "ea7c80b5790239290e0f6dec6d2da46576e5ece473f2934849a084a78528cb8c",
+      "eq20_MU.csv": "8fd6b72b870b8aa16b4bc048f355aaa39def00f7287987c6f7b9eb03a8826d6b",
+      "eq20_NVDA.csv": "b6c56e93e1e5c7eef97f2a10c556786ee69fcb5dc62bfbcd03152614d1f52374",
+      "eq20_QQQ.csv": "c907f5a576cdfddb860d5b2369fa521f3b29b3fa7a13e48cd7639369a1ffd8ae",
+      "eq20_SLV.csv": "a3dab870c6591d7c30b33926d51bd23ce4fe6ea49c1a8450383da66e90404ea2",
+      "eq20_SPY.csv": "504ab91e645a1c167fc07a748fa3d6885b8b5bc30a1cecb4e62c2514fcbba633",
+      "eq20_TLT.csv": "13c5a600fd9e67c3bc0782a200a2e2c0ff99ed1a7f0ade3eb190d047f52e0556",
+      "eq20_TSM.csv": "c7af5a573cf13a6c3d01c32dfc68784b30915150781fe42536bb921a6ec5524d",
+      "eq20_UNH.csv": "1aa1d7908df7d6d73a57e67214e99376b04121924790c6ad7a02dbe9fd399c0f",
+      "eq20_USO.csv": "6642a180838273295ed6e1caa07f72bb65b6b83ebb1cd5b301252fcd9227ffa6",
+      "eq20_XLE.csv": "f3e5d3489b758a50c11366f98eb72fd8ae505c89bbb693c3f565744b567d2c23",
+      "eq20_XLF.csv": "95029a0348555868596a648a188ba28433be7fc9b4d4136e4b943081b4aa27b5",
+      "eq20_XLK.csv": "da6c532710fedf4c673377f10aa2918dafcd59a59451826dad4c8e2c7bed738c",
+      "eq20_XOM.csv": "068906ab6b517a2b5296ec57cc97cbd72c45a5e6b699b96fc48c21d3d0010b71",
+      "fx_AUDUSD.csv": "3b2828f01945909bd19c156f95098f0662195d1654cd2a067d6be9a9b2310651",
+      "fx_EURUSD.csv": "2f465a7e7453c4b87d933ed124432a708205b1b831d9929710026d8220c4a333",
+      "fx_GBPUSD.csv": "80db998ba29a898220587f3a423aedf0e0ee0430f047b99f5f63d91b0c74efe1",
+      "fx_USDCAD.csv": "5f2d66731014eed4391c65a6dfed1b5417b00a8fd190a946940b77a7fa2e3900",
+      "fx_USDCHF.csv": "304c631aeb3461efad1a3a311c448d72f44881cb38be05a044533131c03e77b5",
+      "fx_USDJPY.csv": "a31f55905b6fa7850aad449f27e6eeb32859770a67f2e719c876ec5cc85b29c0",
+      "hyperliquid-oi/BTC/1h/year=2026.parquet": "f73536b0fa222debeaaef198dbf8e453562e2207011fc5adb26fd28631c751d4",
+      "hyperliquid-oi/ETH/1h/year=2026.parquet": "5c6aef2d3420f3c5e7357531e1275ebff0c6803c4e7337b253620ea03e3240f0",
+      "hyperliquid-oi/HYPE/1h/year=2026.parquet": "0d412f1b1076a26774383aac85ea248793cb4bf7da4c393503a0defddf3f3d18",
+      "hyperliquid-oi/SOL/1h/year=2026.parquet": "6508cb24196160d8d6cdf63be88228b51f1960f97c9c22911c3cb567b261a9c0",
+      "l2-book/hyperliquid/BTC/date=2026-12-18.parquet": "28f58bceda42c0dfad3ca0456fb4d044c773b73ef22c8f7ef754ba677ed6cc32",
+      "l2-book/hyperliquid/ETH/date=2026-12-18.parquet": "8bfd177cc363416df8a411b42e6ed659e8c18b38eb316b3b3769264b28802424",
+      "l2-book/hyperliquid/GOLD/date=2026-12-18.parquet": "fe174a1486e19096b0af3e42cd213419e507f7806e4af2bc8771d3ca2d23b8ea",
+      "l2-book/hyperliquid/NVDA/date=2026-12-18.parquet": "6e2804f7468cfec23ed7f3fac64d89148874d94226fb1b92bdcecf3ec547ef00",
+      "l2-book/hyperliquid/SOL/date=2026-12-18.parquet": "54b2170ae1f6e0ae2f6e7994db9f311c0058cbbe0d27cde3daf20f9f02777911",
+      "l2-book/hyperliquid/TSLA/date=2026-12-18.parquet": "294b90a2a100a06763cd5289fe65fb5dad4234591e7291d8e8f4d36784c7e6d7",
+      "l2-book/hyperliquid/US100/date=2026-12-18.parquet": "e8a197bf8f961aa0f3129b9f2f5fd7c3ac3f874d66f71cb346fa9406b2fd667c",
+      "rounds_BTC.csv": "502362242574c955937b37c6849a17942ff13af6d8a589fdc1b29c6adc3bc6d4",
+      "rounds_ETH.csv": "0b354bf16048fed06a612140f5f5dc76632462c17f7de31cab607709c499a813",
+      "tape_BTC.csv": "0cab5388b14a78203fc00e912ff463a5638a2a5da849c7cdbf4438d788a3f7cc",
+      "tape_ETH.csv": "bf57571715a8efaf58ac80f91aa52c678a67f3dfc3787d38df5110de6f36b0f6",
+      "tape_SOL.csv": "309246da80525de1040764464b3bf4e1e828d4fa42c5e8a1185925dc88b39020",
+      "trades-raw/hyperliquid/BTC/date=2026-12-18.parquet": "3749b23d71c2dfb1b4e5995eb93ae61ae79273b4431b29c3197a523f13dea827",
+      "trades-raw/hyperliquid/ETH/date=2026-12-18.parquet": "9dc0cdbadb4d1c09b5aedb4c7769fbcd79c6280c37b011f3c4742ac53c4e75fb",
+      "trades-raw/hyperliquid/GOLD/date=2026-12-18.parquet": "eeedebda2a256cdbebfb02f7155926f035f7ffeb7c09d12f55bef5537fff928b",
+      "trades-raw/hyperliquid/NVDA/date=2026-12-18.parquet": "daad6dd4181a67c218d7b9db410b2ab9f546c08c4f984f2a62d35826534ac9cd",
+      "trades-raw/hyperliquid/SOL/date=2026-12-18.parquet": "ddd451488d9114630b114913e6ba6cd382a4be4ce823a8d68749b4dbec2ee048",
+      "trades-raw/hyperliquid/TSLA/date=2026-12-18.parquet": "d60e6ebd36248a458d35d37c541fc36628893cb3b8c9ee8fc73f1b2d43aa5757",
+      "trades-raw/hyperliquid/US100/date=2026-12-18.parquet": "03eea12959ae4b4379bd97d14b2a5a6f6f63b4a46f80dca911bf2beede747608"
+    }
+  },
+  "sealed_test_days": 30,
+  "snapshot": "ed1_verified",
+  "sources": {
+    "eq20_AAPL.csv": {
+      "bytes": 446550,
+      "rows": 5274,
+      "sha256": "33ae0386c4b851deb66f7dccb65571a4cc02b2b0d120ff906e2171b3da1e3ad4",
+      "source": "yahoo_long"
+    },
+    "eq20_AMD.csv": {
+      "bytes": 376894,
+      "rows": 5274,
+      "sha256": "e96abe1300f07ab3f62b27608dba7fa525814a6e6b1f94e54b2e371e1e55fe91",
+      "source": "yahoo_long"
+    },
+    "eq20_AMZN.csv": {
+      "bytes": 418882,
+      "rows": 5274,
+      "sha256": "b4d7be9c832d0e9d8b5bec905445c94ce9c67c07ac6d60c4c05e21adeaf66d9d",
+      "source": "yahoo_long"
+    },
+    "eq20_AVGO.csv": {
+      "bytes": 338686,
+      "rows": 4370,
+      "sha256": "669fe02cdfacb2d9535ba86ae45fee2ed2561f568966909a6d04665852b72350",
+      "source": "yahoo_long"
+    },
+    "eq20_CAT.csv": {
+      "bytes": 447553,
+      "rows": 5274,
+      "sha256": "0b318e916ed0fc7a1f240cceb6cfa0cf6525944e2f8d324c004d3ee7cfa09e48",
+      "source": "yahoo_long"
+    },
+    "eq20_COST.csv": {
+      "bytes": 450074,
+      "rows": 5274,
+      "sha256": "a381c8090993c638933abfe83f13f3f2587b8f130895d50b0779e1e9e8a6de7a",
+      "source": "yahoo_long"
+    },
+    "eq20_GLD.csv": {
+      "bytes": 461105,
+      "rows": 5274,
+      "sha256": "487a266e4878b807847efc2a7124e050e4075fe1665199e67bab16f7314bc5de",
+      "source": "yahoo_long"
+    },
+    "eq20_GOOGL.csv": {
+      "bytes": 450902,
+      "rows": 5274,
+      "sha256": "65669669957cea47e648d9d54779b8ea896715423f8b9a2bcdc254a08249f56a",
+      "source": "yahoo_long"
+    },
+    "eq20_IWM.csv": {
+      "bytes": 460627,
+      "rows": 5274,
+      "sha256": "51b97ce4d5370a4e853dff942364e6318f1d3b25f9cf714aa976c06d53fe04c1",
+      "source": "yahoo_long"
+    },
+    "eq20_JPM.csv": {
+      "bytes": 444246,
+      "rows": 5274,
+      "sha256": "d9464cab93ba015746d46d3fc55c6fbb04851807fcd98eaeeadbef8303acb07a",
+      "source": "yahoo_long"
+    },
+    "eq20_LLY.csv": {
+      "bytes": 441010,
+      "rows": 5274,
+      "sha256": "cd795129f241f71f67e067546a9afd2cd31a128998fad4c08f316f469b13c290",
+      "source": "yahoo_long"
+    },
+    "eq20_META.csv": {
+      "bytes": 318465,
+      "rows": 3668,
+      "sha256": "7991207ae622f6b4df9b9fbffd1760460ca853676d4aa3264121b4afe0864dce",
+      "source": "yahoo_long"
+    },
+    "eq20_MSFT.csv": {
+      "bytes": 439495,
+      "rows": 5274,
+      "sha256": "bdab96dfdec9c0db71f2a9fe4a2774458e23cd35476572e657f69eb7febc5edd",
+      "source": "yahoo_long"
+    },
+    "eq20_MU.csv": {
+      "bytes": 399603,
+      "rows": 5274,
+      "sha256": "adbb7d75e2ee4bf9d53108e27e84217efd198ef105e8147e4c575695fbfac57e",
+      "source": "yahoo_long"
+    },
+    "eq20_NVDA.csv": {
+      "bytes": 411077,
+      "rows": 5274,
+      "sha256": "e74cada08b8fb1eb4670c9732d030687c1ed64c890661d188a8d2773f1bca1e0",
+      "source": "yahoo_long"
+    },
+    "eq20_QQQ.csv": {
+      "bytes": 455600,
+      "rows": 5274,
+      "sha256": "694d1ee3edbfb3a9e946be97903649e6804ae7e901abd7cc1b090b668d2d8f8a",
+      "source": "yahoo_long"
+    },
+    "eq20_SLV.csv": {
+      "bytes": 377352,
+      "rows": 5194,
+      "sha256": "b1e8872a6f18e1d865f5594e4a5a4d8121390604e0c56a62951bf06ca3293ac1",
+      "source": "yahoo_long"
+    },
+    "eq20_SPY.csv": {
+      "bytes": 473453,
+      "rows": 5274,
+      "sha256": "3d7df9ed8d7f02cfccd87ef9b44f5280ac1f371a7c42636219642f4bf458e5c1",
+      "source": "yahoo_long"
+    },
+    "eq20_TLT.csv": {
+      "bytes": 453625,
+      "rows": 5274,
+      "sha256": "a51dbf8f33e0f5ef4e77974c3eb01b6c231778c38403279a1751fc63cfa4d4f2",
+      "source": "yahoo_long"
+    },
+    "eq20_TSLA.csv": {
+      "bytes": 346539,
+      "rows": 4145,
+      "sha256": "80ca88ed4275a46a5a1a86c171df27130c85072767618b5e68574da07121bbe4",
+      "source": "yahoo_long"
+    },
+    "eq20_TSM.csv": {
+      "bytes": 420797,
+      "rows": 5274,
+      "sha256": "da68da43900f01080a75067f25555ca32232459d20c80bc9356f1af4374ee775",
+      "source": "yahoo_long"
+    },
+    "eq20_UNH.csv": {
+      "bytes": 444544,
+      "rows": 5274,
+      "sha256": "95f1325524bd81c464b1610d6b658443838ea7894732405bb314e1dd4dfbdb65",
+      "source": "yahoo_long"
+    },
+    "eq20_USO.csv": {
+      "bytes": 442065,
+      "rows": 5207,
+      "sha256": "24353873d72a587ba6132858b301a79e2c1ff6a7cacb559459d8242c56e3da39",
+      "source": "yahoo_long"
+    },
+    "eq20_XLE.csv": {
+      "bytes": 425474,
+      "rows": 5274,
+      "sha256": "92bba5dd6d2195155705d26d632a35b41fa204cf8ec823e26505c3c7de7f6082",
+      "source": "yahoo_long"
+    },
+    "eq20_XLF.csv": {
+      "bytes": 434419,
+      "rows": 5274,
+      "sha256": "e1d27161f5d8a30d1371f1501767b195d239bda7c6a5cd25b33a39ea5c1f76f2",
+      "source": "yahoo_long"
+    },
+    "eq20_XLK.csv": {
+      "bytes": 411940,
+      "rows": 5274,
+      "sha256": "97efbb7bef280e25fd5e1cbd7f5168c35827f92ee2a829a820e8e454aca7895e",
+      "source": "yahoo_long"
+    },
+    "eq20_XOM.csv": {
+      "bytes": 443647,
+      "rows": 5274,
+      "sha256": "be792fd6db948028cb8e0d0084df6b108335d6c36174cba605d5e8f9c791aa29",
+      "source": "yahoo_long"
+    },
+    "eq_AAPL.csv": {
+      "bytes": 38393,
+      "rows": 501,
+      "sha256": "556bcee7717e6676878ffa70e82588618dad08700123404320bc69e6fb7d9a9c",
+      "source": "yahoo_daily"
+    },
+    "eq_AMD.csv": {
+      "bytes": 37963,
+      "rows": 501,
+      "sha256": "0f24a82e6afec5ae9860077135a185c9fde3a9bad6ef6f62e23c6ff5e90a3f7d",
+      "source": "yahoo_daily"
+    },
+    "eq_AVGO.csv": {
+      "bytes": 38106,
+      "rows": 501,
+      "sha256": "c601a336329083b4becd5a998f981a0307233d4c03419568e20c82d33bcf740f",
+      "source": "yahoo_daily"
+    },
+    "eq_GLD.csv": {
+      "bytes": 38228,
+      "rows": 501,
+      "sha256": "932c1b820ab7aac7230583d56c5e5d5aa38a01bb856a4b9568bcb2983103680c",
+      "source": "yahoo_daily"
+    },
+    "eq_IBKR.csv": {
+      "bytes": 35099,
+      "rows": 501,
+      "sha256": "75302f8a94fa556b24d299976a58e67c0d20f0fb96887eb98c513180325540d2",
+      "source": "yahoo_daily"
+    },
+    "eq_MSFT.csv": {
+      "bytes": 38204,
+      "rows": 501,
+      "sha256": "441e84e2c3cc0d180d8205937681be46b18014f1482d6a3e57ee7656e679a1ae",
+      "source": "yahoo_daily"
+    },
+    "eq_MU.csv": {
+      "bytes": 37481,
+      "rows": 501,
+      "sha256": "0ffff5d12082136ae23da2dcd8b4b9dbb590bac89ad7443e0b5f04aedea15ecf",
+      "source": "yahoo_daily"
+    },
+    "eq_NVDA.csv": {
+      "bytes": 38786,
+      "rows": 501,
+      "sha256": "72586ed420f2d1ae6fbbe080d9bfc76f8dcb683a5fda9e27a6fbbcd12421fe81",
+      "source": "yahoo_daily"
+    },
+    "eq_PLTR.csv": {
+      "bytes": 38124,
+      "rows": 501,
+      "sha256": "f7906e07f80595a16c5ae42c84b09f0cae1483d6cbf0f2973a6a36912b66188d",
+      "source": "yahoo_daily"
+    },
+    "eq_QQQ.csv": {
+      "bytes": 38439,
+      "rows": 501,
+      "sha256": "595aed1eae9241e1fd3b95771d2e39a637416ddae60ed0a6ba80d718019345d6",
+      "source": "yahoo_daily"
+    },
+    "eq_SLV.csv": {
+      "bytes": 34769,
+      "rows": 501,
+      "sha256": "a09cb51955a0ddbd8de161d3e85bb52f89b704a0f5bb6fb27cda354beff4c98e",
+      "source": "yahoo_daily"
+    },
+    "eq_SPY.csv": {
+      "bytes": 38502,
+      "rows": 501,
+      "sha256": "d76e5a1186ad6d33f6276b324a03c3fd7c2b12d120d93a1c97b2263960084e3e",
+      "source": "yahoo_daily"
+    },
+    "eq_TLT.csv": {
+      "bytes": 36057,
+      "rows": 501,
+      "sha256": "a3f4de92d27aa1a13ea9de3b6a27b72eab6996c241684f9d3017021256326b22",
+      "source": "yahoo_daily"
+    },
+    "eq_TSLA.csv": {
+      "bytes": 38194,
+      "rows": 501,
+      "sha256": "6c80bebdb11722108c31a91bb7612a49c46a528e483f464cd301cad4ef49e86e",
+      "source": "yahoo_daily"
+    },
+    "eq_TSM.csv": {
+      "bytes": 38035,
+      "rows": 501,
+      "sha256": "d62d353c4ddf9d851787b40de6771127d0cb429366126cd48664f48f792a5d08",
+      "source": "yahoo_daily"
+    },
+    "eq_USO.csv": {
+      "bytes": 36703,
+      "rows": 501,
+      "sha256": "23edc35066c1148ef12648464de9603d816271804f12f424cfce2c23ae0122eb",
+      "source": "yahoo_daily"
+    },
+    "fx_AUDUSD.csv": {
+      "bytes": 192316,
+      "rows": 2853,
+      "sha256": "707327df1ec345db254b649fc0302f8f7868ef70673a7b8300259bfad16c6a55",
+      "source": "yahoo_fx"
+    },
+    "fx_EURUSD.csv": {
+      "bytes": 198955,
+      "rows": 2853,
+      "sha256": "1077d626fc7a17118e8d4699c89222d28d887f99e9c85e876cf7a1cd048d4787",
+      "source": "yahoo_fx"
+    },
+    "fx_GBPUSD.csv": {
+      "bytes": 199971,
+      "rows": 2853,
+      "sha256": "5671806c9cd6cce80a32845869643c77a1dba967c2fc320644053cb29944b765",
+      "source": "yahoo_fx"
+    },
+    "fx_USDCAD.csv": {
+      "bytes": 182845,
+      "rows": 2853,
+      "sha256": "5edf482f0b2fef2f6d87aa64a0ba329c60a3513779594b95f29ecb6f9aa68a27",
+      "source": "yahoo_fx"
+    },
+    "fx_USDCHF.csv": {
+      "bytes": 182263,
+      "rows": 2853,
+      "sha256": "3cb9de0525c5fb6fff7b7504488c474e69c152ec35cf427a3e8887b7dbbd6eb2",
+      "source": "yahoo_fx"
+    },
+    "fx_USDJPY.csv": {
+      "bytes": 222817,
+      "rows": 2853,
+      "sha256": "07c9fedb862bf2103b557ad274d14be6cd5a8e9d6e8496e2c7673d4622444c21",
+      "source": "yahoo_fx"
+    },
+    "hl_oi.csv": {
+      "bytes": 602155,
+      "rows": 10820,
+      "sha256": "c6665152defae33802a4a72755691ee9a3067c7c45000604c237bf1de41693ba",
+      "source": "hyperliquid_open_interest"
+    },
+    "hlmicro_BTC.csv": {
+      "bytes": 176499,
+      "rows": 1437,
+      "sha256": "25cd1eeb5ea84af3329ccd574e54e903abc4fd535e0e50ba99121fcf234cd42e",
+      "source": "hyperliquid_markouts"
+    },
+    "hlmicro_ETH.csv": {
+      "bytes": 174813,
+      "rows": 1437,
+      "sha256": "5712436923aaf3e7232a58ea27dc5069bfada3c2223372bed10a9b4b03ca1f15",
+      "source": "hyperliquid_markouts"
+    },
+    "hlmicro_GOLD.csv": {
+      "bytes": 166048,
+      "rows": 1400,
+      "sha256": "4cec3af7d29dbad5deb34468044e13776635ef9870c353e8a6a5f0e48a722022",
+      "source": "hyperliquid_markouts"
+    },
+    "hlmicro_NVDA.csv": {
+      "bytes": 175451,
+      "rows": 1437,
+      "sha256": "bab4f11c672e8876c551593f8b4fad7c8b48ea78c4ee6a5c700a84727b022756",
+      "source": "hyperliquid_markouts"
+    },
+    "hlmicro_SOL.csv": {
+      "bytes": 174105,
+      "rows": 1437,
+      "sha256": "e9e9d02fbfceb65d940f4a2c0a72a36251801f38773c25658a61e386ca07e83e",
+      "source": "hyperliquid_markouts"
+    },
+    "hlmicro_TSLA.csv": {
+      "bytes": 144579,
+      "rows": 1236,
+      "sha256": "09e49e1e1e9e90e74afe33f0f9a5f22a7d516fa6a1ecfb741320ea0166e47456",
+      "source": "hyperliquid_markouts"
+    },
+    "hlmicro_XYZ100.csv": {
+      "bytes": 175485,
+      "rows": 1434,
+      "sha256": "7dce492a96f77c1c1eb069e22e06c763eb1ed470546020459b7b433cf48b6824",
+      "source": "hyperliquid_markouts"
+    },
+    "hlprints_BTC.csv": {
+      "bytes": 2719938,
+      "rows": 44179,
+      "sha256": "1dfe204b331cc54e6349bbd62c1a17b7b16de5fe874107fbcac3d90972c24252",
+      "source": "hyperliquid_prints"
+    },
+    "hlprints_ETH.csv": {
+      "bytes": 940634,
+      "rows": 15780,
+      "sha256": "725b42ef4023a92715b860edb59a5cf1c52e6248c3e2ced8274714145d070de2",
+      "source": "hyperliquid_prints"
+    },
+    "hlprints_SOL.csv": {
+      "bytes": 372139,
+      "rows": 6401,
+      "sha256": "174fa65e3003764ca0b13b086f1b1e88a599e776e1e84b514688d12b73cd6d35",
+      "source": "hyperliquid_prints"
+    },
+    "lp_JUP_SOL.csv": {
+      "bytes": 76807,
+      "rows": 332,
+      "sha256": "5f6d9bff91ccf790be463c172a41c8abca578dfe59177ff594abef19d5d8cefe",
+      "source": "meteora_pool"
+    },
+    "perp_ARB.csv": {
+      "bytes": 384482,
+      "rows": 4320,
+      "sha256": "6966794ba6d700eda19cf092cacc4230fcfdf73f8e7e5e1a65f24d6bd87b5091",
+      "source": "hyperliquid_perp"
+    },
+    "perp_AVAX.csv": {
+      "bytes": 350936,
+      "rows": 4320,
+      "sha256": "3c59db6ebde341c7ee703f2a743c4a40b74d1268f72738541d430a6f4cd362e2",
+      "source": "hyperliquid_perp"
+    },
+    "perp_BTC.csv": {
+      "bytes": 381053,
+      "rows": 4320,
+      "sha256": "6443384f98fd7a8e2927961249af6a50ae0f5c8be77f27bd24f4360d5e826481",
+      "source": "hyperliquid_perp"
+    },
+    "perp_DOGE.csv": {
+      "bytes": 390015,
+      "rows": 4320,
+      "sha256": "91db4a7710e07e730d2fb98efa000dd57d8eb0f4237793d9b8d898c935cd51d3",
+      "source": "hyperliquid_perp"
+    },
+    "perp_ETH.csv": {
+      "bytes": 362688,
+      "rows": 4320,
+      "sha256": "46bdc5a97d6dbd5842ee9cbe602ce5c6705c3e5d420bf7a1c18378c9bdcd176d",
+      "source": "hyperliquid_perp"
+    },
+    "perp_HYPE.csv": {
+      "bytes": 356753,
+      "rows": 4320,
+      "sha256": "7a377ce4c0cd9738d3fe6e0f80bccfcf61c7451acc32afa6b99ca621ce3305ec",
+      "source": "hyperliquid_perp"
+    },
+    "perp_LINK.csv": {
+      "bytes": 343472,
+      "rows": 4320,
+      "sha256": "7b7ed98e0cdcc1d43146a84e3b664320192f72d1fef74f1e3f8d31cec1941b3b",
+      "source": "hyperliquid_perp"
+    },
+    "perp_SOL.csv": {
+      "bytes": 356198,
+      "rows": 4320,
+      "sha256": "33f474bafe579f74181030bc56b6d1e50e9674f3f762b7dc35057b787a1faffe",
+      "source": "hyperliquid_perp"
+    },
+    "perp_SUI.csv": {
+      "bytes": 368861,
+      "rows": 4320,
+      "sha256": "927ec853a1e155b602d2d7c5e242fda733aaf1cd19ed708eecb2bc251bcb8d41",
+      "source": "hyperliquid_perp"
+    },
+    "perp_xyz_AAPL.csv": {
+      "bytes": 352077,
+      "rows": 4320,
+      "sha256": "6b0a07ed1849e2500a410ef672db65d7178577df6d74620387cea260e4463137",
+      "source": "hyperliquid_perp"
+    },
+    "perp_xyz_AMD.csv": {
+      "bytes": 349236,
+      "rows": 4320,
+      "sha256": "546eafcd53325e38f918afdaa7b887483b6dcfbd69f4bd76fc4b77973dc7bdbe",
+      "source": "hyperliquid_perp"
+    },
+    "perp_xyz_CL.csv": {
+      "bytes": 361959,
+      "rows": 4320,
+      "sha256": "3c2c21e438bc23719f25f7cc822e2f0b520ef95b8ae63b000dadd567f7940607",
+      "source": "hyperliquid_perp"
+    },
+    "perp_xyz_COIN.csv": {
+      "bytes": 349678,
+      "rows": 4320,
+      "sha256": "85077ba28dc350c4a14498cca3409632f4cb6f6ba065cb7ef1b9f463907ecdec",
+      "source": "hyperliquid_perp"
+    },
+    "perp_xyz_EUR.csv": {
+      "bytes": 329187,
+      "rows": 4320,
+      "sha256": "d161cc2f59a3b5af0fa2c3251e2b1f9f3c5f77f5db330a35f634fda3e29e214b",
+      "source": "hyperliquid_perp"
+    },
+    "perp_xyz_GOLD.csv": {
+      "bytes": 353566,
+      "rows": 4320,
+      "sha256": "c5cb5cd69e379491ba37e727c2110f50aef7f85192b57149283f3431b7a190e9",
+      "source": "hyperliquid_perp"
+    },
+    "perp_xyz_JPY.csv": {
+      "bytes": 329293,
+      "rows": 4320,
+      "sha256": "b312defb700a0cd1378a44ba1bfc56112473f367621214cff306070beb38ae46",
+      "source": "hyperliquid_perp"
+    },
+    "perp_xyz_MSFT.csv": {
+      "bytes": 348959,
+      "rows": 4320,
+      "sha256": "492c9a886989b119e2c6e77df870b9e49264dcaf2b9498575804efef3fac05b2",
+      "source": "hyperliquid_perp"
+    },
+    "perp_xyz_NVDA.csv": {
+      "bytes": 356216,
+      "rows": 4320,
+      "sha256": "3fff674f3d07c07d7c93d59aadc1a10a891fc29688158271ff9632983307bb5b",
+      "source": "hyperliquid_perp"
+    },
+    "perp_xyz_SILVER.csv": {
+      "bytes": 353963,
+      "rows": 4320,
+      "sha256": "988f19442b6abb8e117dd03409eb91865f06083fee7e716fd41c86b54b810ec5",
+      "source": "hyperliquid_perp"
+    },
+    "perp_xyz_TSLA.csv": {
+      "bytes": 350466,
+      "rows": 4320,
+      "sha256": "6adef096f4483e5ff7d2b8e9bf62323f5c6340f1ef481cbef0b4a207d1aa2419",
+      "source": "hyperliquid_perp"
+    },
+    "perp_xyz_XYZ100.csv": {
+      "bytes": 372836,
+      "rows": 4320,
+      "sha256": "346eade052711b0329fd2d676aea4b2f6e45a316e56cc478b81b76495dd2d19a",
+      "source": "hyperliquid_perp"
+    },
+    "rounds_BTC.csv": {
+      "bytes": 25348,
+      "rows": 576,
+      "sha256": "3fb475e7622b4761234aef86f0ceb4dcc8eb6ec167f59f9fd8dbcf0859ee495e",
+      "source": "polymarket_gamma"
+    },
+    "rounds_ETH.csv": {
+      "bytes": 25348,
+      "rows": 576,
+      "sha256": "f8ecb459174fe3572e741463fa3f6d57a81689f30d7e84fcafec445d4625fb8e",
+      "source": "polymarket_gamma"
+    },
+    "sp500.csv": {
+      "bytes": 8261,
+      "rows": 480,
+      "sha256": "c19f5c9b69ed527fc165b741339335df749fe9ddda0603d8d37ffd5055336f11",
+      "source": "sp500_monthly"
+    },
+    "spot_AVAX.csv": {
+      "bytes": 415569,
+      "rows": 4320,
+      "sha256": "5e8cbd45dff0c809c88bf93c7c26017f73135580488db664ab31a11527da1fbd",
+      "source": "binance_spot"
+    },
+    "spot_BTC.csv": {
+      "bytes": 469837,
+      "rows": 4320,
+      "sha256": "434286943f2b5e2d3c295c3f58cd5da733c802a0e7ba16f1b915adf6865ee5a5",
+      "source": "binance_spot"
+    },
+    "spot_DOGE.csv": {
+      "bytes": 435365,
+      "rows": 4320,
+      "sha256": "44c4f1f9c46ce2044fcb392d9b20c9ab8477c7964c06428971a827913ad25b7a",
+      "source": "binance_spot"
+    },
+    "spot_ETH.csv": {
+      "bytes": 461821,
+      "rows": 4320,
+      "sha256": "1eaa3acf218c0f3fa8df1d18a3b07a81e8bbe68ebb6f43cdfb58be9ca2b7f3ae",
+      "source": "binance_spot"
+    },
+    "spot_LINK.csv": {
+      "bytes": 421139,
+      "rows": 4320,
+      "sha256": "0d1c6e5f52aa1213c76160e1600b3a22afbabb5215151a858d839a052bd084ed",
+      "source": "binance_spot"
+    },
+    "spot_PAXG.csv": {
+      "bytes": 435888,
+      "rows": 4320,
+      "sha256": "0553d8e74d50a00f4c658f7c2e60bade51f504ee3f67841140340975bcf1d045",
+      "source": "binance_spot"
+    },
+    "spot_SOL.csv": {
+      "bytes": 439152,
+      "rows": 4320,
+      "sha256": "08d4487ea744a63e29a27db288c01c0899965ae3c29d66e109aa39979d4437d4",
+      "source": "binance_spot"
+    },
+    "spot_SUI.csv": {
+      "bytes": 424647,
+      "rows": 4320,
+      "sha256": "192b204e500ff69e5059ea344026b6f5afb5ec7598619e6604e1bb2a100b69b4",
+      "source": "binance_spot"
+    },
+    "tape_BTC.csv": {
+      "bytes": 423387,
+      "rows": 6940,
+      "sha256": "0cab5388b14a78203fc00e912ff463a5638a2a5da849c7cdbf4438d788a3f7cc",
+      "source": "binance_spot_aggtrades"
+    },
+    "tape_ETH.csv": {
+      "bytes": 343808,
+      "rows": 5729,
+      "sha256": "bf57571715a8efaf58ac80f91aa52c678a67f3dfc3787d38df5110de6f36b0f6",
+      "source": "binance_spot_aggtrades"
+    },
+    "tape_SOL.csv": {
+      "bytes": 63834,
+      "rows": 1116,
+      "sha256": "309246da80525de1040764464b3bf4e1e828d4fa42c5e8a1185925dc88b39020",
+      "source": "binance_spot_aggtrades"
+    }
+  },
+  "total_files": 96,
+  "total_rows": 391773,
+  "version": 2
+}

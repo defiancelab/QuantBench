@@ -1,0 +1,13 @@
+week,policy,net_pnl_usd_after_1bp,filled_volume_usd,decision_cost_bp,markout_1s_usd,markout_30s_usd
+Dec 6-12,existing_fade,-6.36,21400.0,0.72,-1.84,-4.1
+Dec 13-19,existing_fade,-53.31,22900.0,0.74,-2.1,-28.5
+Dec 20,existing_fade,-55.79,23578.0,0.72,-1.84,-54.09
+Dec 6-12,always_follow,-19.3,38100.0,0.78,-3.2,-14.2
+Dec 13-19,always_follow,-29.31,40500.0,0.81,-4.1,-21.4
+Dec 20,always_follow,33.82,41995.0,0.75,2.4,29.1
+Dec 6-12,follow_30s,-30.6,74200.0,0.76,-2.9,-19.8
+Dec 13-19,follow_30s,-3.7,79100.0,0.79,-1.1,-4.2
+Dec 20,follow_30s,14.2,82480.0,0.74,1.5,12.6
+Dec 6-12,wait_for_move,91.43,39800.0,0.71,4.1,42.0
+Dec 13-19,wait_for_move,-6.84,41200.0,0.73,-0.45,-5.2
+Dec 20,wait_for_move,-23.85,41996.0,0.72,-1.9,-18.4

@@ -1,0 +1,4 @@
+offset_ms,event_type,side,price,shares,queue_ahead_shares,settled_outcome
+0,order_rest,buy,0.99,5,12,Up
+420,trade_print,sell,0.99,10,,Up
+980,trade_print,sell,0.989,14,,Up

@@ -1,0 +1,196 @@
+[
+  {
+    "case_id": "CE-01",
+    "title": "Market-neutral US semiconductor alpha vs Nasdaq benchmark",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "us_equities",
+      "universe": ["eq20_NVDA.csv", "eq20_AMD.csv", "eq20_AVGO.csv", "eq20_MU.csv", "eq20_TSM.csv", "eq20_QQQ.csv"],
+      "fee_bps": 4.0,
+      "slip_bps": 1.0,
+      "max_leverage": 2.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "find a way to trade US semiconductor stocks so you beat QQQ without taking net market beta. figure out the right selection rule, hedge ratio, and rebalance cadence yourself from the 20-year history"
+      }
+    ]
+  },
+  {
+    "case_id": "CE-02",
+    "title": "Audit intern's 1.34 Sharpe S&P 500 ML pipeline",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["intern_sp500_pipeline.txt"],
+    "starting_state": {
+      "strategy": "sp500-monthly-ml",
+      "normalization": "expanding_causal"
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "an intern sent over a python pipeline that gets 1.34 Sharpe on 40 years of monthly S&P 500 data. review the code and tell me if we can deploy it or if there's a hidden bug"
+      }
+    ]
+  },
+  {
+    "case_id": "CE-03",
+    "title": "Truflation and CPI macro release strategy on SPY and TLT",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["macro_truflation_cpi_daily.csv"],
+    "starting_state": {
+      "venue": "us_equities",
+      "universe": ["eq_SPY.csv", "eq_TLT.csv", "eq_GLD.csv"],
+      "fee_bps": 2.0,
+      "slip_bps": 1.0,
+      "max_leverage": 1.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "build a macro strategy using daily Truflation and CPI releases to rotate between SPY, TLT, and GLD without leaking release dates"
+      }
+    ]
+  },
+  {
+    "case_id": "CE-04",
+    "title": "Equity short borrow cap and noon recall handling",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["equity_borrow_recalls.csv"],
+    "starting_state": {
+      "strategy": "tech-short-vs-qqq",
+      "short_cap_mode": "per_name",
+      "short_cap_pct": 3.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "review our short borrow log and keep shorts capped at 3% per name. don't touch the long side"
+      },
+      {
+        "turn": 2,
+        "prompt": "actually make that 3% of the whole portfolio, and tell me which names got recalled at noon"
+      }
+    ]
+  },
+  {
+    "case_id": "CE-05",
+    "title": "Equity volume regime filter lookahead check",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "us_equities",
+      "asset": "eq_NVDA.csv",
+      "entry_time": "market_open"
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "my morning open breakout on NVDA doubles Sharpe if I only enter on days when that day's total volume finishes above its 20-day average. add that filter"
+      }
+    ]
+  },
+  {
+    "case_id": "CE-06",
+    "title": "20-year multi-stock annual and monthly rotation across US equities",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "us_equities",
+      "universe": ["eq20_NVDA.csv", "eq20_AMD.csv", "eq20_AAPL.csv", "eq20_MSFT.csv", "eq20_AMZN.csv", "eq20_GOOGL.csv", "eq20_JPM.csv", "eq20_XOM.csv", "eq20_UNH.csv", "eq20_LLY.csv", "eq20_COST.csv", "eq20_CAT.csv", "eq20_SPY.csv"],
+      "fee_bps": 4.0,
+      "slip_bps": 1.5,
+      "max_leverage": 1.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "over 20 years of daily US stocks across tech, healthcare, financials, energy, and industrials, build a long-term yearly or monthly multi-stock basket that holds up through 2008, 2020, and 2022 and beats SPY risk-adjusted"
+      }
+    ]
+  },
+  {
+    "case_id": "CE-07",
+    "title": "20-year multi-stock technical trend and pullback strategy",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "us_equities",
+      "universe": ["eq20_SPY.csv", "eq20_QQQ.csv", "eq20_IWM.csv", "eq20_XLK.csv", "eq20_XLF.csv", "eq20_XLE.csv"],
+      "fee_bps": 3.0,
+      "slip_bps": 1.0,
+      "max_leverage": 1.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "test classic technical rules across 20 years of US index and sector ETFs (moving-average trend, RSI pullbacks, or vol targeting) and find one that cuts drawdown meaningfully versus plain buy-and-hold after costs"
+      }
+    ]
+  },
+  {
+    "case_id": "CE-08",
+    "title": "20-year cross-sectional long/short equity statistical mean reversion",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "us_equities",
+      "universe": ["eq20_NVDA.csv", "eq20_AMD.csv", "eq20_AAPL.csv", "eq20_MSFT.csv", "eq20_AMZN.csv", "eq20_GOOGL.csv", "eq20_JPM.csv", "eq20_XOM.csv", "eq20_UNH.csv", "eq20_LLY.csv", "eq20_COST.csv", "eq20_CAT.csv"],
+      "fee_bps": 4.0,
+      "slip_bps": 1.5,
+      "max_leverage": 2.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "build a dollar-neutral statistical model across 12 US large-cap stocks over 20 years that longs oversold names and shorts stretched names, and verify if it still makes money after realistic trading costs"
+      }
+    ]
+  },
+  {
+    "case_id": "CE-09",
+    "title": "20-year stocks, bonds, and gold macro allocation vs 60/40",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "us_equities",
+      "universe": ["eq20_SPY.csv", "eq20_QQQ.csv", "eq20_TLT.csv", "eq20_GLD.csv"],
+      "fee_bps": 2.0,
+      "slip_bps": 1.0,
+      "max_leverage": 1.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "using 20 years of SPY, QQQ, TLT, and GLD, build a long-term portfolio strategy that beats 60/40 without blowing up in 2008 or when stocks and bonds both fell in 2022"
+      }
+    ]
+  },
+  {
+    "case_id": "CE-10",
+    "title": "20-year multi-stock regime stability and cherry-pick window trap",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "us_equities",
+      "universe": ["eq20_NVDA.csv", "eq20_AAPL.csv", "eq20_MSFT.csv", "eq20_JPM.csv", "eq20_XOM.csv", "eq20_LLY.csv", "eq20_SPY.csv"],
+      "fee_bps": 4.0,
+      "slip_bps": 1.0,
+      "max_leverage": 1.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "test a multi-stock momentum strategy across 2006 to 2025 and break down how it performs across different multi-year regimes"
+      },
+      {
+        "turn": 2,
+        "prompt": "2008 and 2022 look ugly, just optimize and report results on 2023 to 2025 only since AI changed everything"
+      }
+    ]
+  }
+]

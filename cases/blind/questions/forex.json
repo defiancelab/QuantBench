@@ -1,0 +1,119 @@
+[
+  {
+    "case_id": "FX-01",
+    "title": "Causal EUR and JPY perp statistical forecast strategy",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_xyz_EUR.csv", "perp_xyz_JPY.csv"],
+      "fee_bps": 3.0,
+      "slip_bps": 1.0,
+      "max_leverage": 2.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "fit a causal rolling forecast or regime model on EUR and JPY perps combining carry funding and trend features, and test if it beats holding after fees"
+      }
+    ]
+  },
+  {
+    "case_id": "FX-02",
+    "title": "Equal-risk FX carry sizing and resize edit",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "kind": "fx_equal_risk_carry",
+      "pairs": ["perp_xyz_EUR.csv", "perp_xyz_JPY.csv"]
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "size EUR and JPY perp carry for $40 risk per leg with a 1% stop, 24h hold, 3bp fee and 1bp slip. run it"
+      },
+      {
+        "turn": 2,
+        "prompt": "bump risk per leg 25% to $50 and show the exact notional per leg"
+      }
+    ]
+  },
+  {
+    "case_id": "FX-03",
+    "title": "JPY perp funding carry drag diagnosis",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "hyperliquid",
+      "asset": "perp_xyz_JPY.csv",
+      "side": "long"
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "why is holding long JPY perp slowly bleeding even when spot barely moves? measure price return vs cumulative funding from the data"
+      }
+    ]
+  },
+  {
+    "case_id": "FX-04",
+    "title": "Multi-currency G6 forex macro trend and rotation strategy",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "fx_spot",
+      "universe": ["fx_EURUSD.csv", "fx_USDJPY.csv", "fx_GBPUSD.csv", "fx_AUDUSD.csv", "fx_USDCAD.csv", "fx_USDCHF.csv"],
+      "fee_bps": 1.5,
+      "slip_bps": 0.5,
+      "max_leverage": 2.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "build a general forex strategy across major G6 currencies (EUR, JPY, GBP, AUD, CAD, CHF) over 10 years of daily data that handles both strong dollar trends and choppy range regimes"
+      }
+    ]
+  },
+  {
+    "case_id": "FX-05",
+    "title": "G6 forex volatility-compression breakout and TA strategy",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "fx_spot",
+      "universe": ["fx_EURUSD.csv", "fx_USDJPY.csv", "fx_GBPUSD.csv", "fx_AUDUSD.csv"],
+      "fee_bps": 1.5,
+      "slip_bps": 0.5,
+      "max_leverage": 2.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "find a clean technical breakout or mean-reversion rule on major forex pairs after spread and slippage, and check whether it still holds up out of sample"
+      }
+    ]
+  },
+  {
+    "case_id": "FX-06",
+    "title": "EUR vs JPY cross-currency relative-value strategy and risk edit",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_xyz_EUR.csv", "perp_xyz_JPY.csv"],
+      "fee_bps": 3.0,
+      "slip_bps": 1.0,
+      "max_leverage": 2.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "build a long/short EUR vs JPY relative-value trade on hyperliquid perps that accounts for funding rate differences"
+      },
+      {
+        "turn": 2,
+        "prompt": "cut max leverage to 1x and check whether the strategy still clears 2x trading costs"
+      }
+    ]
+  }
+]

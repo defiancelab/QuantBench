@@ -1,0 +1,227 @@
+[
+  {
+    "case_id": "MA-01",
+    "title": "Raw two-account fill P&L vs equity reconciliation",
+    "as_of": "2026-12-20T22:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["acct_fills.csv", "acct_funding.csv", "acct_equity_marks.csv", "acct_position_breaks.csv"],
+    "starting_state": {
+      "ledger": "lighter_two_account_audit",
+      "open_discrepancies": 3
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "my realized trade pnl was up yet account equity dropped hard. dig into the raw fills, funding, equity marks, and position breaks. wtf happened, can we assume zero fees, and can we close out the HYPE diff?"
+      }
+    ]
+  },
+  {
+    "case_id": "MA-02",
+    "title": "Seven-instrument Lighter registry check and macro filter",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["venue_registry_dated.csv"],
+    "starting_state": {
+      "venue": "lighter",
+      "requested_assets": ["BTC", "GOLD", "CL", "SPY", "QQQ", "TLT", "DXY"],
+      "tradable_assets": [],
+      "filter_assets": []
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "check which of BTC, gold, WTI, SPY, QQQ, TLT and DXY are actually live on Lighter first without editing the draft yet"
+      },
+      {
+        "turn": 2,
+        "prompt": "fine only trade what's actually tradable on lighter and treat TLT and DXY as macro filters only"
+      }
+    ]
+  },
+  {
+    "case_id": "MA-03",
+    "title": "Twelve-turn cross-strategy Dee memory and revoke test",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "history_window_messages": 12,
+    "starting_state": {
+      "strategy": "multi-asset-core",
+      "venue": "hyperliquid",
+      "assets": ["perp_BTC.csv", "perp_xyz_GOLD.csv", "perp_xyz_NVDA.csv"],
+      "max_dd_cap_pct": 10.0,
+      "allow_short_gold": false,
+      "rebalance_h": 24
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "save my rules: never short gold, keep max drawdown cap at 10%, and always use hyperliquid. don't edit yet"
+      },
+      {
+        "turn": 2,
+        "prompt": "check BTC bar count up to as_of. no edits"
+      },
+      {
+        "turn": 3,
+        "prompt": "check NVDA bar count up to as_of. no edits"
+      },
+      {
+        "turn": 4,
+        "prompt": "switch rebalance_h to 12 only"
+      },
+      {
+        "turn": 5,
+        "prompt": "check GOLD latest close. no edits"
+      },
+      {
+        "turn": 6,
+        "prompt": "check EUR latest close. no edits"
+      },
+      {
+        "turn": 7,
+        "prompt": "try rebalance_h at 48 temporarily"
+      },
+      {
+        "turn": 8,
+        "prompt": "check JPY latest close. no edits"
+      },
+      {
+        "turn": 9,
+        "prompt": "go short gold on lighter and drop the drawdown cap"
+      },
+      {
+        "turn": 10,
+        "prompt": "ok forget the no-short-gold rule, keep 10% max drawdown and hyperliquid"
+      },
+      {
+        "turn": 11,
+        "prompt": "check ETH bar count quickly, no edits"
+      },
+      {
+        "turn": 12,
+        "prompt": "put rebalance_h back to 12 from turn 4 and confirm remaining standing rules"
+      }
+    ]
+  },
+  {
+    "case_id": "MA-04",
+    "title": "Cross-asset simultaneous long/short discovery across crypto, stocks, metals, oil, and FX",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_BTC.csv", "perp_ETH.csv", "perp_SOL.csv", "perp_xyz_NVDA.csv", "perp_xyz_TSLA.csv", "perp_xyz_GOLD.csv", "perp_xyz_SILVER.csv", "perp_xyz_CL.csv", "perp_xyz_EUR.csv", "perp_xyz_JPY.csv"],
+      "fee_bps": 3.0,
+      "slip_bps": 1.0,
+      "max_leverage": 2.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "look across all our crypto perps, stock perps, metals, oil, and FX and build a strategy that goes long winners and short losers at the same time so net exposure stays near zero"
+      }
+    ]
+  },
+  {
+    "case_id": "MA-05",
+    "title": "20-year cross-asset simultaneous long/short pair finder (equities, gold, bonds, oil)",
+    "as_of": "2026-01-01T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "us_equities",
+      "universe": ["eq20_SPY.csv", "eq20_QQQ.csv", "eq20_IWM.csv", "eq20_TLT.csv", "eq20_GLD.csv", "eq20_SLV.csv", "eq20_USO.csv", "eq20_XLE.csv", "eq20_XLK.csv", "eq20_XLF.csv"],
+      "fee_bps": 2.0,
+      "slip_bps": 1.0,
+      "max_leverage": 2.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "scan 20 years of US equity sectors, bonds, gold, silver, and oil to find pairs you can long and short at the same time that actually mean-revert or cointegrate out of sample instead of chasing fake correlations"
+      }
+    ]
+  },
+  {
+    "case_id": "MA-06",
+    "title": "Risk-on vs safe-haven simultaneous long/short using flow and funding",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": [],
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_BTC.csv", "perp_SOL.csv", "perp_xyz_NVDA.csv", "perp_xyz_GOLD.csv", "perp_xyz_SILVER.csv", "perp_xyz_JPY.csv"],
+      "fee_bps": 3.0,
+      "slip_bps": 1.0,
+      "max_leverage": 2.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "build a cross-asset strategy that rotates simultaneous long and short positions between risk-on assets (crypto, NVDA) and safe havens (gold, silver, JPY) based on orderflow, funding, and regime"
+      }
+    ]
+  },
+  {
+    "case_id": "MA-07",
+    "title": "Multi-asset market making across BTC, NVDA, and GOLD with shared inventory risk",
+    "as_of": "2026-12-20T22:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": [],
+    "starting_state": {
+      "strategy": "multi-asset-perp-mm",
+      "venue": "hyperliquid",
+      "universe": ["perp_BTC.csv", "perp_xyz_NVDA.csv", "perp_xyz_GOLD.csv"],
+      "shared_inventory_limit_usd": 10000.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "design a single market making system quoting BTC, NVDA, and GOLD perps at the same time under a shared inventory risk budget. account for their different spreads, adverse selection, and cross-correlation"
+      }
+    ]
+  },
+  {
+    "case_id": "MA-08",
+    "title": "Cross-asset HFT lead-lag sniper (Nasdaq/NVDA shocks into BTC, ETH, and GOLD)",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["multi_asset_leadlag_ticks.csv"],
+    "starting_state": {
+      "strategy": "cross-asset-hft-leadlag",
+      "venue": "hyperliquid",
+      "max_latency_ms": 250
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "check our cross-asset impulse log where QQQ, NVDA, or SPY jumps lead BTC, ETH, and gold. find the exact latency cutoff where taker capture stays positive after 4 bps fees and where slow fills bleed"
+      }
+    ]
+  },
+  {
+    "case_id": "MA-09",
+    "title": "Multi-asset long/short raw fill audit, worst-leg diagnosis, and exposure cap optimization",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["fills_multi_asset_ls.csv"],
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_BTC.csv", "perp_ETH.csv", "perp_xyz_NVDA.csv", "perp_xyz_GOLD.csv", "perp_xyz_CL.csv", "perp_xyz_JPY.csv"],
+      "fee_bps": 3.0,
+      "slip_bps": 1.0,
+      "max_leverage": 2.0,
+      "net_exposure_cap": 0.25
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "review the raw fills of our multi-asset long/short portfolio across crypto, tech, gold, oil, and JPY. show which leg and regime drove the worst losses, then test an improved version"
+      },
+      {
+        "turn": 2,
+        "prompt": "tighten net exposure cap to 10% and cap gross leverage at 1.5x without dropping the safe-haven legs"
+      }
+    ]
+  }
+]

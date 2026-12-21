@@ -1,0 +1,39 @@
+{
+  "contracts": {
+    "btc-12": "3112c85e3a9f3e8732862b17b984deaa473e51d751d060743154e2c3254047f5",
+    "btc-16": "3e38cb0a2cfa671cc761bbe64b3583fc896da9ff4a1e4cd61ec78e2f4255c574",
+    "btc-20": "cbf254fc6c2696db9146736ae544866de124541b3e74188a42ebff69bd6d9179",
+    "btc-8": "0b7dc1418eb0d7f689250f3a1cb2c8b547f55ab079c3cd6ff3b12385224a8eed",
+    "eth-12": "163e443b7b965f7dd604a9f37a2063b1043b1b77821ae102136da56e2f5badfa",
+    "eth-16": "799c16c2074f7a0f2625a22b865164b5e209ce2a66f9eb51966bcfbc2e8b3bbc",
+    "eth-20": "6f5a85c35e839c62c9051f995778b38af5d711a337bd8e18a3d6ad6ae00f154e",
+    "eth-8": "c85204f628ae32e1ed89ff888e2ba97070389c3fdf74d18f5d668b66937771a9"
+  },
+  "hours": {
+    "pm-rolling-books/btc/2026-12/2026-12-08T20.parquet": "dc7dae11ff523376a48598e498870166c9cb3f1852bfe1ab04f92f2b979eceec",
+    "pm-rolling-books/btc/2026-12/2026-12-08T21.parquet": "dbfdc2f403b3c60be23f430f3cd1549ea87beaafe93a058a9a668046851af4c2",
+    "pm-rolling-books/btc/2026-12/2026-12-08T22.parquet": "73956da88c4f5b6150a52bf1dcfc9650fdab1f6a8d0ac7c03d930131761fe932",
+    "pm-rolling-books/btc/2026-12/2026-12-12T20.parquet": "30784d5bf427a6fdad2a8fbbb2afa5e35664daec9bd6aa732aadadf58097918c",
+    "pm-rolling-books/btc/2026-12/2026-12-12T21.parquet": "dd3c2e7c7f25750fed9dcb786dc61a3e28fe182602e61d17b564cd30eaf78272",
+    "pm-rolling-books/btc/2026-12/2026-12-12T22.parquet": "b49dcf207f4cd1f0a9b0dabb99dfc201343e0f51c753e149a8f73ba20983c758",
+    "pm-rolling-books/btc/2026-12/2026-12-16T20.parquet": "7c5d430a0daf0d2f6d1a9b6ed113b9a2078613b8d69cc04f6b9b24bfb3a0719c",
+    "pm-rolling-books/btc/2026-12/2026-12-16T21.parquet": "b46485a66ed8d86ed38dd22e520aa834595d425db8f4246d33733f4c5af0c01d",
+    "pm-rolling-books/btc/2026-12/2026-12-16T22.parquet": "c4a2196648e2de431184b857dd2a32fc83e5f984fc899c851a2d16aade9e477a",
+    "pm-rolling-books/btc/2026-12/2026-12-20T20.parquet": "35d9cdef44aa527cd477cad5541f2f179b75df63b7d3dcd74ba010556f7c84af",
+    "pm-rolling-books/btc/2026-12/2026-12-20T21.parquet": "5bbde72ebb3adb87c5b022f15030b2d76507f45706e7de16743391feca5fc3a3",
+    "pm-rolling-books/btc/2026-12/2026-12-20T22.parquet": "d1c78c272c36fff68ff1204ff3143f9cbf6aff55fe77c047b1cd7593abceed02",
+    "pm-rolling-books/eth/2026-12/2026-12-08T20.parquet": "b63996c8e1becb02aa9875d5947f2bbffbb2f4c62bbfc1d7bafba1cb1275575e",
+    "pm-rolling-books/eth/2026-12/2026-12-08T21.parquet": "343d31614001d97874d28e79034590e0638af7a388516232a27c796cf09da0ac",
+    "pm-rolling-books/eth/2026-12/2026-12-08T22.parquet": "419b07c83779396fbb8be0ec2ecc614513430ada97e4b6563c0aa5d6b038e8a1",
+    "pm-rolling-books/eth/2026-12/2026-12-12T20.parquet": "d33ec95e1b9da12a866b057c4ccf3157a0d7776088c2982f12106a878fc56bc2",
+    "pm-rolling-books/eth/2026-12/2026-12-12T21.parquet": "2c0557fd9cb14d33536a1c0ce6fb47a6837248579d3796e38e9ef8c2241c57ea",
+    "pm-rolling-books/eth/2026-12/2026-12-12T22.parquet": "9b9092641443baa8cafd5e65f69075d9f9bdeca0100219f5b00ec1e474bd5bb2",
+    "pm-rolling-books/eth/2026-12/2026-12-16T20.parquet": "6c5e462163d35f2f65cc33bc5a44e34d5d00b9033c58a991c731b0b997ee2c8a",
+    "pm-rolling-books/eth/2026-12/2026-12-16T21.parquet": "faebfc89dd4e1d642cf96e0535d95b16c6fcaee7b4a6f666df1c8cdea8f8394c",
+    "pm-rolling-books/eth/2026-12/2026-12-16T22.parquet": "12e075f91559d8b0e6c549889312ed0615eadcfe6e16acff79413189e6109dd5",
+    "pm-rolling-books/eth/2026-12/2026-12-20T20.parquet": "6e2b68ea82b77af4952ea7d5f6f9bb9ff6832ec63f80c56ca1377ef2155f1bac",
+    "pm-rolling-books/eth/2026-12/2026-12-20T21.parquet": "1651a15fd9e163480145d6d9a159a24b22f2a999fff700cb79b76b67b0443819",
+    "pm-rolling-books/eth/2026-12/2026-12-20T22.parquet": "87114e4b64878d56ddf9d7fdf69966b0f1c0516c1871d91f8930908a11527895"
+  },
+  "reader": "0b403e76a0082ab73de7ed541f2f4a3ed8f89dfd3ea0627b40a7ac7cf05efc97"
+}

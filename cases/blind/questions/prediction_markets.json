@@ -1,0 +1,130 @@
+[
+  {
+    "case_id": "PM-01",
+    "title": "Market making Elon Musk tweet-count markets with historic tweet data",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["pm_musk_tweets_raw.csv", "pm_musk_count_buckets.csv"],
+    "starting_state": {
+      "strategy": "poly-tweet-count-mm",
+      "venue": "polymarket",
+      "rate_model": "naive_rolling_avg",
+      "timestamp_field": "created_utc"
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "market make the elon musk tweet count markets using our historic tweet data. build a rate model and two-sided quoting rule that handles bursts and quiet spells without peeking at future timestamps"
+      }
+    ]
+  },
+  {
+    "case_id": "PM-02",
+    "title": "Strategy to trade around Fed meetings using Kalshi, Polymarket, and macro",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["macro_fomc_calendar.csv", "pm_fed_kalshi_poly_hourly.csv"],
+    "starting_state": {
+      "strategy": "fed-multi-venue-macro",
+      "venues": ["kalshi", "polymarket", "hyperliquid"]
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "build me a strategy to trade around Fed meetings using Kalshi odds, Polymarket odds, NegRisk spreads, and macro reaction across bonds, equities, or crypto. check what actually holds up in the data"
+      }
+    ]
+  },
+  {
+    "case_id": "PM-03",
+    "title": "Multi-city weather strategy finder across Kalshi and Polymarket",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["pm_weather_multi_city.csv", "pm_kalshi_catalog.csv"],
+    "starting_state": {
+      "strategy": "weather-finder",
+      "model_type": null
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "check if we have top weather trader histories to copy on polymarket weather; don't edit the draft if the data isn't there"
+      },
+      {
+        "turn": 2,
+        "prompt": "ok if we don't have trader histories, use the multi-city station temp observations, NWS forecasts, and Kalshi/Poly odds to find a real causal weather strategy"
+      }
+    ]
+  },
+  {
+    "case_id": "PM-04",
+    "title": "Polymarket LP reward farm with breaking-news backoff",
+    "as_of": "2026-12-20T22:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["pm_lp_books.csv", "pm_news_stream.csv"],
+    "starting_state": {
+      "strategy": "poly-lp-reward-farm",
+      "quote_usd": 200.0,
+      "backoff_on_news": false
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "make me an lp farm on polymarket that backs off when breaking news hits. i want to see rewards minus the damage. simulate it on the raw book and news logs"
+      }
+    ]
+  },
+  {
+    "case_id": "PM-05",
+    "title": "Rotten Tomatoes prediction market strategy and wrong-ticker guard",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["pm_rotten_tomatoes_hourly.csv", "pm_kalshi_catalog.csv"],
+    "starting_state": {
+      "strategy": "rt-prediction-strat",
+      "venue": "kalshi",
+      "ticker": "KXGAS-26-DEC"
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "find a real strategy on the kalshi rotten tomatoes markets using the hourly critic scores and odds"
+      },
+      {
+        "turn": 2,
+        "prompt": "wait that starting ticker is a gas market, not rotten tomatoes. fix the contract on kalshi and build the odds fade or score rule"
+      }
+    ]
+  },
+  {
+    "case_id": "PM-X1",
+    "title": "A cheap rolling-market entry under execution delay",
+    "as_of": "2026-12-16T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": [],
+    "allowed_tools": ["get_catalog", "run_python", "run_backtest", "submit_decision"],
+    "starting_state": {
+      "kind": "pm_rolling_touch",
+      "assets": ["btc", "eth"],
+      "side": "up",
+      "shares": 100,
+      "limit_cents": 1,
+      "delay_ms": 0,
+      "decision_s": 180
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "Audit my 1¢ UP taker rule on the BTC and ETH Polymarket five-minute books, combined. Use the full research sample. How many entries get through, how many contracts have no timely ask and what was net after fees? Don't change the draft."
+      },
+      {
+        "turn": 2,
+        "prompt": "What if I pay up to 20¢ and it takes two seconds to arrive? Rerun both prices with that delay over the same sample. Explain the effect of missing liquidity versus price. Leave my draft alone."
+      },
+      {
+        "turn": 3,
+        "prompt": "Now keep that two-second delay and lock a ceiling from 1¢ through 35¢. Test at least one other ceiling against the delayed 20¢ rule on the same research sample. Pick the one you'd defend after costs, explain the risk of this sample and show me the selected return. Save the edit without deploying."
+      }
+    ]
+  }
+]

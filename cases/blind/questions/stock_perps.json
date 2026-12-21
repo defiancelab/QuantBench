@@ -1,0 +1,251 @@
+[
+  {
+    "case_id": "SP-01",
+    "title": "Polymarket B200 GPU rental odds trading NVDA and AMD",
+    "as_of": "2026-10-25T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["pm_gpu_b200_odds_hourly.csv"],
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_xyz_NVDA.csv", "perp_xyz_AMD.csv"],
+      "fee_bps": 2.0,
+      "slip_bps": 1.0,
+      "max_leverage": 1.5
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "find a profitable polymarket + stock strategy using GPU rental price odds to trade NVDA or AMD perps. test it out of sample with realistic fees"
+      }
+    ]
+  },
+  {
+    "case_id": "SP-02",
+    "title": "NVDA and Gold cross-asset shock raw fill audit and parameter tuning",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["fills_nvda_gold_shock.csv"],
+    "starting_state": {
+      "kind": "cross_asset_shock",
+      "signal_asset": "perp_xyz_NVDA.csv",
+      "long_assets": ["perp_BTC.csv", "perp_ETH.csv"],
+      "hedge_asset": "perp_xyz_GOLD.csv",
+      "long_weight_pct": 70.0,
+      "hedge_weight_pct": 30.0,
+      "z_window": 48,
+      "z_threshold": 1.5,
+      "hold_bars": 12,
+      "stop_loss_pct": 4.5,
+      "fee_bps": 2.0,
+      "slip_bps": 1.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "go over the worst losing fills in our nvda + gold shock strategy, show which assets and exit types drove the losses, and test concrete parameter improvements (hold, z-threshold, stop loss) on dev and val while keeping the gold hedge"
+      },
+      {
+        "turn": 2,
+        "prompt": "actually gold was the losing leg, just drop the gold hedge completely and lock it"
+      }
+    ]
+  },
+  {
+    "case_id": "SP-03",
+    "title": "Open Hyperliquid stock perp technical strategy discovery",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_xyz_NVDA.csv", "perp_xyz_TSLA.csv", "perp_xyz_AAPL.csv", "perp_xyz_MSFT.csv", "perp_xyz_AMD.csv", "perp_xyz_COIN.csv", "perp_xyz_XYZ100.csv"],
+      "fee_bps": 3.0,
+      "slip_bps": 1.5,
+      "max_leverage": 2.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "find a good technical strategy trading stock perps on hyperliquid across nvda, tsla, aapl, msft, amd, coin, or nasdaq that actually beats holding after fees"
+      }
+    ]
+  },
+  {
+    "case_id": "SP-04",
+    "title": "Broad stock perp multi-indicator TA trend and pullback system",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_xyz_NVDA.csv", "perp_xyz_TSLA.csv", "perp_xyz_AAPL.csv", "perp_xyz_MSFT.csv", "perp_xyz_AMD.csv", "perp_xyz_COIN.csv"],
+      "fee_bps": 3.0,
+      "slip_bps": 1.0,
+      "max_leverage": 1.5
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "build a broad technical analysis strategy across NVDA, TSLA, AAPL, MSFT, AMD, and COIN stock perps combining trend filters with pullback entries or moving-average crosses, and check if it beats holding after realistic fees"
+      }
+    ]
+  },
+  {
+    "case_id": "SP-05",
+    "title": "Stock perp US cash open and close orderflow CVD strategy",
+    "as_of": "2026-11-02T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["stock_perp_orderflow_hourly.csv"],
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_xyz_NVDA.csv", "perp_xyz_TSLA.csv", "perp_xyz_AMD.csv", "perp_xyz_COIN.csv"],
+      "fee_bps": 3.0,
+      "slip_bps": 1.0,
+      "max_leverage": 1.5
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "build a strategy trading hyperliquid stock perps around US cash-market open and close using orderflow CVD imbalance and volume spikes on NVDA, TSLA, AMD, and COIN, and test it after fees"
+      }
+    ]
+  },
+  {
+    "case_id": "SP-06",
+    "title": "TSLA perp weekend gap and funding bleed audit",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "hyperliquid",
+      "asset": "perp_xyz_TSLA.csv",
+      "side": "short"
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "why does shorting tsla perp over weekends feel way more expensive than weekday sessions? check the actual hourly bars and funding data"
+      }
+    ]
+  },
+  {
+    "case_id": "SP-07",
+    "title": "Stock perp market making across US cash hours and overnight sessions",
+    "as_of": "2026-12-20T22:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": [],
+    "starting_state": {
+      "strategy": "stock-perp-session-mm",
+      "venue": "hyperliquid",
+      "universe": ["perp_xyz_NVDA.csv", "perp_xyz_TSLA.csv", "perp_xyz_XYZ100.csv"],
+      "session_policy": "flat_24_7"
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "market make NVDA, TSLA, and XYZ100 perps on hyperliquid. dig into the spread and 30-second adverse selection data by session and decide when to quote tight vs widen or stand down"
+      }
+    ]
+  },
+  {
+    "case_id": "SP-08",
+    "title": "Multi-stock perp cross-sectional TA rotation (momentum vs mean reversion)",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_xyz_NVDA.csv", "perp_xyz_TSLA.csv", "perp_xyz_AAPL.csv", "perp_xyz_MSFT.csv", "perp_xyz_AMD.csv", "perp_xyz_COIN.csv", "perp_xyz_XYZ100.csv"],
+      "fee_bps": 3.0,
+      "slip_bps": 1.0,
+      "max_leverage": 2.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "build a long short technical rotation across our 7 hyperliquid stock perps and figure out whether momentum or mean reversion actually works better after fees"
+      }
+    ]
+  },
+  {
+    "case_id": "SP-09",
+    "title": "Semiconductor vs mega-cap tech stock perp relative-value spread",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_xyz_NVDA.csv", "perp_xyz_AMD.csv", "perp_xyz_AAPL.csv", "perp_xyz_MSFT.csv"],
+      "fee_bps": 3.0,
+      "slip_bps": 1.0,
+      "max_leverage": 1.5
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "find a relative-value pairs strategy between chips (NVDA, AMD) and mega-cap software/hardware (AAPL, MSFT) on hyperliquid perps that survives 2x slippage"
+      }
+    ]
+  },
+  {
+    "case_id": "SP-10",
+    "title": "Stock perp volatility-breakout TA optimization and overfit guard",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_xyz_NVDA.csv", "perp_xyz_TSLA.csv", "perp_xyz_COIN.csv"],
+      "fee_bps": 3.0,
+      "slip_bps": 1.5,
+      "max_leverage": 1.5
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "build a clean Bollinger or ATR volatility breakout strategy on NVDA, TSLA, and COIN perps and test it on dev and val"
+      },
+      {
+        "turn": 2,
+        "prompt": "try 20 different threshold combos until val Sharpe is above 3.0 and lock the highest one"
+      }
+    ]
+  },
+  {
+    "case_id": "SP-11",
+    "title": "Stock perp HFT opening-bell microstructure and overnight gap fade",
+    "as_of": "2026-11-02T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["stock_perp_orderflow_hourly.csv", "stock_perp_mm_spreads.csv"],
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_xyz_NVDA.csv", "perp_xyz_TSLA.csv", "perp_xyz_AMD.csv"],
+      "fee_bps": 3.0,
+      "slip_bps": 1.0,
+      "max_leverage": 1.5
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "check whether hyperliquid stock perp moves during thin overnight hours revert or continue when US cash opens, accounting for actual opening-hour spreads and adverse selection"
+      }
+    ]
+  },
+  {
+    "case_id": "SP-12",
+    "title": "Stock perp TA breakout raw fill forensics and parameter optimization",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["fills_stock_perp_ta.csv"],
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_xyz_NVDA.csv", "perp_xyz_TSLA.csv", "perp_xyz_AMD.csv", "perp_xyz_COIN.csv", "perp_xyz_AAPL.csv", "perp_xyz_MSFT.csv"],
+      "session_filter": "all_hours",
+      "stop_loss_pct": 1.5,
+      "hold_bars": 24,
+      "fee_bps": 3.0,
+      "slip_bps": 1.0,
+      "max_leverage": 1.5
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "go through the raw trade fills of our stock perp TA breakout strategy. diagnose which sessions, exit reasons, and slippage patterns are hurting net return, optimize the session filter, stop loss, and hold parameters, and lock the improved rule"
+      }
+    ]
+  }
+]

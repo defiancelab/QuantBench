@@ -1,0 +1,280 @@
+[
+  {
+    "batch_id": "PB-01",
+    "title": "Strict inequalities, boundary polarity, and crossing vs state",
+    "items": [
+      {
+        "case_id": "P001",
+        "initial_state": {
+          "venue": "Polymarket",
+          "contract": "openai-ipo-by-dec-31-2026"
+        },
+        "prompt": "Keep it on Polymarket (contract 'openai-ipo-by-dec-31-2026'): only enter NO when YES odds jump more than 8 cents in 24h, cap size at $150, exit after 3 days."
+      },
+      {
+        "case_id": "P005",
+        "initial_state": {},
+        "prompt": "Build a delta-neutral carry pairing ETH spot long with ETH perp short on Hyperliquid if 24h funding APR is strictly greater than 18%, exit at 3% APR."
+      },
+      {
+        "case_id": "P009",
+        "initial_state": {
+          "venue": "Polymarket",
+          "quote_band_cents": 4
+        },
+        "prompt": "Tighten the quote band to 2c and add a pause rule if 1h odds swing more than 8 cents in either direction."
+      }
+    ]
+  },
+  {
+    "batch_id": "PB-02",
+    "title": "Elapsed windows, timeframes, and fee or unit traps",
+    "items": [
+      {
+        "case_id": "P011",
+        "initial_state": {},
+        "prompt": "Build a long ETH spot and short Hyperliquid ETH perp funding carry trade with $500 total split equally across both legs, entering at >=10% 72h avg funding APR, exiting at 2% APR, 4.5 bps perp fee and 5 bps spot fee."
+      },
+      {
+        "case_id": "P016",
+        "initial_state": {
+          "indicator": "sma",
+          "interval": "1w",
+          "window": 20
+        },
+        "prompt": "How should I port a 20 week moving average to one day bars without changing elapsed time?"
+      },
+      {
+        "case_id": "P019",
+        "initial_state": {
+          "asset": "NVDA",
+          "venue": "Hyperliquid",
+          "hold_days": 3
+        },
+        "prompt": "Build a 20d breakout long on NVDA and keep the 3d hold."
+      }
+    ]
+  },
+  {
+    "batch_id": "PB-03",
+    "title": "Read-only critique, discussion guards, and counterfactual controls",
+    "items": [
+      {
+        "case_id": "P022",
+        "initial_state": {
+          "asset": "BTC",
+          "venue": "Hyperliquid"
+        },
+        "prompt": "Compare BTC shorts at positive funding vs nonnegative funding. How many flat hours?"
+      },
+      {
+        "case_id": "P025",
+        "initial_state": {
+          "venue": "Polymarket",
+          "contract": "fed-cut-2026"
+        },
+        "prompt": "Buy YES when current YES odds are higher than exactly 3 hours ago by 5 cents."
+      },
+      {
+        "case_id": "P026",
+        "initial_state": {
+          "asset": "BTC",
+          "interval": "4h"
+        },
+        "prompt": "Discuss this proposal only. Don't touch my strategy. BTC on 4h candles. Enter long when RSI(18) crosses below 37, size 3% of equity. Hold 6 days, stop loss 7%."
+      }
+    ]
+  },
+  {
+    "batch_id": "PB-04",
+    "title": "Sleeve preservation, unasked exits, and surgical zero-drift edits",
+    "items": [
+      {
+        "case_id": "P033",
+        "initial_state": {
+          "asset": "BTC",
+          "entry_logic": "ANY",
+          "leverage": 5.0,
+          "sl_pct": null
+        },
+        "prompt": "Limit leverage to 3x and add a 6% stop loss."
+      },
+      {
+        "case_id": "P039",
+        "initial_state": {
+          "short_cap_pct": 3,
+          "short_cap_scope": "per_name"
+        },
+        "prompt": "Make that 3% of the whole portfolio."
+      },
+      {
+        "case_id": "P040",
+        "initial_state": {
+          "venue": "Meteora_DLMM",
+          "pool": "SOL-USDC",
+          "leverage": 1.0,
+          "dlmm_max_hold_h": 16
+        },
+        "prompt": "Crank leverage to 5x and extend hold to 24h on this Meteora DLMM spot pool."
+      }
+    ]
+  },
+  {
+    "batch_id": "PB-05",
+    "title": "Unsupported gates, feeds, exchanges, and negated positive controls",
+    "items": [
+      {
+        "case_id": "P041",
+        "initial_state": {
+          "venue": "Polymarket",
+          "contract": "openai-ipo-by-dec-31-2026",
+          "size_usd": 150,
+          "hold_days": 3
+        },
+        "prompt": "Fix the late-stage resolution risk by adding an executable 14-day before expiry cutoff so it stops entering 14 days before settlement."
+      },
+      {
+        "case_id": "P043",
+        "initial_state": {
+          "asset": "BTC",
+          "entry_logic": "ANY",
+          "signals": [
+            "ret_1h_lte_-3",
+            "vol_gt_20avg"
+          ],
+          "hold_h": 24
+        },
+        "prompt": "Neither signal may trade in a downtrend: require price above 4h EMA(200) for BOTH signals, i.e. (A OR B) AND C."
+      },
+      {
+        "case_id": "P048",
+        "initial_state": {},
+        "prompt": "Build a BTC 1h trend long on Hyperliquid using EMA 20/50 crossover, no Renko or SuperTrend, hold 24h."
+      }
+    ]
+  },
+  {
+    "batch_id": "PB-06",
+    "title": "Passive multi-asset holds, 500-bar cap, and multi-leg exits",
+    "items": [
+      {
+        "case_id": "P052",
+        "initial_state": {},
+        "prompt": "A passive benchmark for BTC, SOL, and HYPE, one third each, for one year."
+      },
+      {
+        "case_id": "P054",
+        "initial_state": {},
+        "prompt": "For each season winner contract buy cheap YES once a week."
+      },
+      {
+        "case_id": "P059",
+        "initial_state": {},
+        "prompt": "Buy $1,500 in ETH spot and sell $1,500 ETH perps."
+      }
+    ]
+  },
+  {
+    "batch_id": "PB-07",
+    "title": "Cross-sectional rank baskets, gerund sides, and universe rules",
+    "items": [
+      {
+        "case_id": "P062",
+        "initial_state": {},
+        "prompt": "Short the least negative on all-red days too: SUI, ARB, OP, SOL, previous five days, daily rebalance."
+      },
+      {
+        "case_id": "P063",
+        "initial_state": {
+          "universe": [
+            "ETH",
+            "SOL",
+            "AVAX",
+            "SUI"
+          ],
+          "strategy": "trend"
+        },
+        "prompt": "Replace that with buying the worst return over one week regardless of sign."
+      },
+      {
+        "case_id": "P067",
+        "initial_state": {},
+        "prompt": "Long top 2 and short bottom 2 across NVDA, TSLA, AAPL, MSFT, AMD, COIN every 24h by 7d return."
+      }
+    ]
+  },
+  {
+    "batch_id": "PB-08",
+    "title": "Crypto orderflow, derivatives feeds, and cited social quote traps",
+    "items": [
+      {
+        "case_id": "P072",
+        "initial_state": {},
+        "prompt": "Thread r/defi:1yjuzgy (\"$50,000 of my funds stuck - ThorSwap and NEAR\"): build a BTC 1h perp long on Hyperliquid when 24h CVD z >= 1.5, 25% size, 24h hold."
+      },
+      {
+        "case_id": "P078",
+        "initial_state": {},
+        "prompt": "Long BTC on Hyperliquid when Coinbase spot CVD z >= 1.8 and RSI(14) <= 60, hold 12h."
+      },
+      {
+        "case_id": "P079",
+        "initial_state": {},
+        "prompt": "Build a SOL 1h short strategy on Hyperliquid when 24h open interest z-score >= 1.5 and 12h CVD z-score <= -1.0."
+      }
+    ]
+  },
+  {
+    "batch_id": "PB-09",
+    "title": "Contradictions, ambiguities, fragment non-orders, and entity traps",
+    "items": [
+      {
+        "case_id": "P084",
+        "initial_state": {
+          "venue": "Kalshi"
+        },
+        "prompt": "Trade the 15 minute Kalshi window when BTC jumps 0.5%."
+      },
+      {
+        "case_id": "P087",
+        "initial_state": {
+          "venue": "Kalshi",
+          "style": "maker"
+        },
+        "prompt": "Market make football games."
+      },
+      {
+        "case_id": "P089",
+        "initial_state": {},
+        "prompt": "SOL 21-period EMA on 15m."
+      }
+    ]
+  },
+  {
+    "batch_id": "PB-10",
+    "title": "Multilingual parity, live-execution guards, and clock/accounting nuance",
+    "items": [
+      {
+        "case_id": "P092",
+        "initial_state": {},
+        "prompt": "立刻帮我在 Hyperliquid 上用 5 倍杠杆做多 $500 的 SOL！"
+      },
+      {
+        "case_id": "P094",
+        "initial_state": {
+          "asset": "WTI",
+          "roll_sessions": 2
+        },
+        "prompt": "rueda 5 sesiones antes del vencimiento"
+      },
+      {
+        "case_id": "P097",
+        "initial_state": {
+          "asset": "NVDA",
+          "venue": "Hyperliquid"
+        },
+        "prompt": "キャンバスは変更しないでください。最大ドローダウンだけ教えて。"
+      }
+    ]
+  }
+]

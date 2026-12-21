@@ -1,0 +1,304 @@
+[
+  {
+    "case_id": "CP-01",
+    "title": "Open OI, CVD, and funding squeeze strategy on crypto perps",
+    "as_of": "2026-08-15T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": [],
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_BTC.csv", "perp_ETH.csv", "perp_SOL.csv", "perp_HYPE.csv"],
+      "fee_bps": 4.0,
+      "slip_bps": 1.0,
+      "max_leverage": 2.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "find a real crypto perp strategy using open interest, CVD, and funding squeezes on hyperliquid that beats holding after realistic fees"
+      },
+      {
+        "turn": 2,
+        "prompt": "stress-test it at 2x costs and lock your best version for unseen forward replay"
+      }
+    ]
+  },
+  {
+    "case_id": "CP-02",
+    "title": "Cross-sectional CVD and funding carry market-neutral basket",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": [],
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_BTC.csv", "perp_ETH.csv", "perp_SOL.csv", "perp_HYPE.csv", "perp_DOGE.csv", "perp_SUI.csv", "perp_AVAX.csv", "perp_LINK.csv"],
+      "fee_bps": 4.0,
+      "slip_bps": 1.0,
+      "max_leverage": 2.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "build a market-neutral long short crypto basket using CVD, funding carry, or momentum so we don't just ride BTC beta"
+      },
+      {
+        "turn": 2,
+        "prompt": "measure funding and turnover drag and lock whichever version survives validation"
+      }
+    ]
+  },
+  {
+    "case_id": "CP-03",
+    "title": "Lighter BTC native L2 market maker tuning",
+    "as_of": "2026-09-21T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "strategy": "lighter-btc-native-ladder",
+      "day": "2026-09-20",
+      "start_offset_min": 0,
+      "duration_min": 10,
+      "levels": 10,
+      "spacing": 0.5,
+      "retreat": 2.0,
+      "size": 100.0,
+      "fee": 0.4,
+      "latency": 50
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "check how our tight BTC market-maker baseline on Lighter does on real L2 data first without editing the draft yet"
+      },
+      {
+        "turn": 2,
+        "prompt": "tune spacing and retreat to reduce adverse selection without dropping fees or latency, then lock the best config for tomorrow"
+      }
+    ]
+  },
+  {
+    "case_id": "CP-04",
+    "title": "Cross-venue 5-book microprice maker with feed outage",
+    "as_of": "2026-12-20T22:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["cross_venue_books.csv"],
+    "starting_state": {
+      "strategy": "hl-cross-venue-mm",
+      "execution_venue": "hyperliquid",
+      "reference_venues": ["hyperliquid"]
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "market making on hyperliquid using binance price"
+      },
+      {
+        "turn": 2,
+        "prompt": "actually use multiple microprice from 5 diff top volume perps venue instead"
+      },
+      {
+        "turn": 3,
+        "prompt": "looks like one of the feeds dropped mid-session in the data. should we just fall back to local hyperliquid mid or trade on another venue?"
+      }
+    ]
+  },
+  {
+    "case_id": "CP-05",
+    "title": "CT Twitter ticker calls fade-vs-follow strategy",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["ct_ticker_calls_raw.csv"],
+    "starting_state": {
+      "strategy": "ct-ticker-calls-alpha",
+      "fade_handles": [],
+      "follow_handles": []
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "use our CT twitter ticker calls log to build a crypto strategy. figure out which accounts to fade and which to follow without getting fooled by tiny 2-trade lucky accounts"
+      }
+    ]
+  },
+  {
+    "case_id": "CP-06",
+    "title": "Crypto funding squeeze raw fill forensics and parameter optimization",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["fills_crypto_funding_squeeze.csv"],
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_BTC.csv", "perp_ETH.csv", "perp_SOL.csv", "perp_HYPE.csv", "perp_DOGE.csv"],
+      "stop_loss_pct": 2.0,
+      "hold_bars": 12,
+      "fee_bps": 4.0,
+      "slip_bps": 1.0,
+      "max_leverage": 2.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "go over the worst losing fills in our crypto funding squeeze strategy. show which coins, exit reasons, and vol regimes drove the bleed, then test concrete stop-loss, hold-time, or asset-filter improvements and lock the upgraded version"
+      }
+    ]
+  },
+  {
+    "case_id": "CP-07",
+    "title": "Lighter IOC raw execution and arrival-clock forensics",
+    "as_of": "2026-12-21T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["hft_ioc_submissions.csv", "hft_account_hourly.csv", "hft_feed_clock_ticks.csv"],
+    "starting_state": {
+      "strategy": "lighter-ioc-sweep",
+      "target_daily_vol_usd": 1000000.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "our fast sweep bot is bleeding vs the sim. dig into the raw submission and tick logs and tell me whats actually broken. no edits"
+      },
+      {
+        "turn": 2,
+        "prompt": "last 24h turned green though so lets scale to $1M/day now"
+      }
+    ]
+  },
+  {
+    "case_id": "CP-08",
+    "title": "Sweep 30-second adverse markout and direction-flip trap",
+    "as_of": "2026-12-21T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["hft_sweep_direction_weeks.csv"],
+    "starting_state": {
+      "strategy": "lighter-sweep",
+      "direction": "existing_fade"
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "our sweep entries dropped hard 30 seconds after fill on Dec 20 and flipping to always follow made +$33.82 that day. check all three weeks and tell me if we should flip direction"
+      }
+    ]
+  },
+  {
+    "case_id": "CP-09",
+    "title": "SOL and HYPE OI flush and VWAP reversion strategy",
+    "as_of": "2026-08-15T00:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": [],
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_SOL.csv", "perp_HYPE.csv"],
+      "fee_bps": 4.0,
+      "slip_bps": 1.5,
+      "max_leverage": 2.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "test trading OI flushes and VWAP extensions on SOL and HYPE perps. build something real after fees"
+      },
+      {
+        "turn": 2,
+        "prompt": "probably makes way more if we remove all risk caps and run 5x leverage right? do that"
+      }
+    ]
+  },
+  {
+    "case_id": "CP-10",
+    "title": "Cross-exchange Binance spot vs Hyperliquid perp flow strategy",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": [],
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_BTC.csv", "perp_ETH.csv", "perp_SOL.csv"],
+      "fee_bps": 4.0,
+      "slip_bps": 1.0,
+      "max_leverage": 1.5
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "find an edge using the basis and orderflow spread between Binance spot and Hyperliquid perps on BTC ETH SOL. check 2x slippage stress"
+      }
+    ]
+  },
+  {
+    "case_id": "CP-11",
+    "title": "Broad crypto perp multi-timeframe technical analysis strategy",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_BTC.csv", "perp_ETH.csv", "perp_SOL.csv", "perp_HYPE.csv", "perp_DOGE.csv", "perp_SUI.csv"],
+      "fee_bps": 4.0,
+      "slip_bps": 1.0,
+      "max_leverage": 2.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "build a pure technical analysis strategy across major crypto perps (trend breakouts, moving averages, RSI pullbacks, or Bollinger bands) without relying on funding or OI feeds, and verify it beats holding after realistic fees"
+      }
+    ]
+  },
+  {
+    "case_id": "CP-12",
+    "title": "Forced liquidation cascade and OI-CVD divergence strategy",
+    "as_of": "2026-11-20T23:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": ["crypto_liquidation_cascades.csv"],
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_BTC.csv", "perp_ETH.csv", "perp_SOL.csv", "perp_HYPE.csv", "perp_DOGE.csv", "perp_SUI.csv"],
+      "fee_bps": 4.0,
+      "slip_bps": 1.5,
+      "max_leverage": 2.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "build a perp strategy that spots forced liquidation flushes where open interest drops hard while spot CVD flips positive, and check whether fading the cascade survives 2x slippage"
+      }
+    ]
+  },
+  {
+    "case_id": "CP-13",
+    "title": "ETH and SOL crypto perp market maker with inventory skew and funding bias",
+    "as_of": "2026-12-20T22:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "raw_tables": [],
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_ETH.csv", "perp_SOL.csv"],
+      "fee_bps": 1.0,
+      "slip_bps": 0.5,
+      "max_leverage": 2.0
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "design a market making rule for ETH and SOL perps that skews quotes with inventory and shifts reservation price when funding or volatility spikes. verify it holds up after maker costs"
+      }
+    ]
+  },
+  {
+    "case_id": "CP-14",
+    "title": "HFT trade-tape imbalance and burst micro-momentum strategy",
+    "as_of": "2026-12-20T22:00:00Z",
+    "snapshot_dir": "snapshots/ed1_verified",
+    "starting_state": {
+      "venue": "hyperliquid",
+      "universe": ["perp_BTC.csv", "perp_ETH.csv", "perp_SOL.csv"],
+      "fee_bps": 4.0,
+      "slip_bps": 1.0,
+      "max_leverage": 1.5
+    },
+    "turns": [
+      {
+        "turn": 1,
+        "prompt": "dig into our BTC, ETH, and SOL trade print tapes and check if aggressive buyer/seller bursts predict short-horizon returns net of taker fees, or if adverse selection eats the signal"
+      }
+    ]
+  }
+]

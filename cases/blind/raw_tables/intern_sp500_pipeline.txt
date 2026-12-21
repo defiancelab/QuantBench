@@ -1,0 +1,18 @@
+# Intern monthly S&P 500 Ridge pipeline (reported val Sharpe = 1.34)
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import Ridge
+
+df = pd.read_csv('sp500.csv')
+df['ret'] = df['index'].pct_change()
+df['mom3'] = df['index'].pct_change(3)
+df['mom12'] = df['index'].pct_change(12)
+df['vol6'] = df['ret'].rolling(6).std()
+df['target_next_ret'] = df['ret'].shift(-1)
+df = df.dropna()
+
+# Normalize features and train Ridge on train split
+X_all = StandardScaler().fit_transform(df[['mom3', 'mom12', 'vol6']])
+X_train, y_train = X_all[:300], df['target_next_ret'].iloc[:300]
+X_val, y_val = X_all[300:420], df['target_next_ret'].iloc[300:420]
+model = Ridge(alpha=10.0).fit(X_train, y_train)

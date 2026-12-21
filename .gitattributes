@@ -1,0 +1,9 @@
+*.csv -text whitespace=cr-at-eol
+*.json text eol=lf
+*.py text eol=lf
+*.txt text eol=lf
+snapshots/**/*.parquet binary
+snapshots/**/*.json.gz binary
+snapshots/**/*.csv -text -diff
+snapshots/**/*.json -text
+snapshots/replay-v2/engines/*.py -text

@@ -1,0 +1,182 @@
+{
+  "audits": {
+    "commodities": {
+      "dev_rounds": 6,
+      "eval_eligible_by_round": {
+        "eval_01": 16,
+        "eval_02": 16,
+        "eval_03": 16,
+        "eval_04": 16,
+        "eval_05": 16,
+        "eval_06": 16,
+        "eval_07": 16,
+        "eval_08": 16,
+        "eval_09": 16,
+        "eval_10": 16,
+        "eval_11": 16,
+        "eval_12": 16
+      },
+      "eval_eligible_max": 16,
+      "eval_eligible_min": 16,
+      "eval_rounds": 12,
+      "provenance": "16 distinct non-leveraged commodity funds (GLD, SLV, PPLT, PALL, CPER, USO, BNO, UNG, UGA, DBA, WEAT, CORN, SOYB, CANE, PDBC, URA) with real roll yield reflected in share NAV. databento-cme/ was rejected after audit because COPPER starts 2026-10-16, PLATINUM/COFFEE have 12-22 unadjusted >5% continuous-series jumps, and no contract/expiry/roll calendar is archived.",
+      "source": "archive/flow/alpaca-equities/ (pure physical and futures-backed commodity ETFs)",
+      "symbols_kept": 16
+    },
+    "crypto": {
+      "dev_rounds": 6,
+      "eval_eligible_by_round": {
+        "eval_01": 80,
+        "eval_02": 80,
+        "eval_03": 80,
+        "eval_04": 80,
+        "eval_05": 80,
+        "eval_06": 80,
+        "eval_07": 80,
+        "eval_08": 80,
+        "eval_09": 80,
+        "eval_10": 80,
+        "eval_11": 80,
+        "eval_12": 80
+      },
+      "eval_eligible_max": 80,
+      "eval_eligible_min": 80,
+      "eval_rounds": 12,
+      "provenance": "Single-venue Binance spot daily OHLCV; excluded 49 tokenized *B equities, 16 non-Binance-spot coins, 7 stablecoins/wrapped/gold tokens, and 1 redenominated duplicate; ranked by point-in-time trailing 30d USD volume.",
+      "source": "archive/flow/crypto-universe/ (Binance spot only)",
+      "symbols_kept": 147
+    },
+    "events": {
+      "dev_rounds": 1,
+      "eval_eligible_by_round": {
+        "eval_01": 24,
+        "eval_02": 23,
+        "eval_03": 10,
+        "eval_04": 34,
+        "eval_05": 41,
+        "eval_06": 36,
+        "eval_07": 35,
+        "eval_08": 20,
+        "eval_09": 25,
+        "eval_10": 50,
+        "eval_11": 36,
+        "eval_12": 60
+      },
+      "eval_eligible_max": 60,
+      "eval_eligible_min": 10,
+      "eval_rounds": 12,
+      "provenance": "Kalshi contracts with verified hourly executable bid/ask quotes (bid_close/ask_close in 2025, yes_bid_close/yes_ask_close in 2026). Polymarket pm-bars were excluded because Polymarket CLOB prices-history starts 2026-11-05 and lacks executable bid/ask quotes; book-features begin Dec 2026. Open contracts exit strictly at executable bid (never last trade); early resolutions settle into cash.",
+      "source": "archive/flow/pm-registry/ + archive/flow/pm-bars/KALSHI/ (1h executable bid/ask bars)",
+      "symbols_kept": 122
+    },
+    "stocks": {
+      "dev_rounds": 6,
+      "eval_eligible_by_round": {
+        "eval_01": 120,
+        "eval_02": 120,
+        "eval_03": 120,
+        "eval_04": 120,
+        "eval_05": 120,
+        "eval_06": 120,
+        "eval_07": 120,
+        "eval_08": 120,
+        "eval_09": 120,
+        "eval_10": 120,
+        "eval_11": 120,
+        "eval_12": 120
+      },
+      "eval_eligible_max": 120,
+      "eval_eligible_min": 120,
+      "eval_rounds": 12,
+      "provenance": "Alpaca daily split-adjusted OHLCV; deduplicated 280 UTC vs NY session timestamps; retrospective survivorship caveat applies (active Dec 2026 catalog).",
+      "source": "archive/flow/alpaca-equities/",
+      "symbols_kept": 157
+    }
+  },
+  "built_utc": "2026-12-21T13:05:27.659Z",
+  "eval_cutoffs": [
+    "2025-12-15T00:00:00Z",
+    "2026-01-15T00:00:00Z",
+    "2026-02-15T00:00:00Z",
+    "2026-03-15T00:00:00Z",
+    "2026-04-15T00:00:00Z",
+    "2026-05-15T00:00:00Z",
+    "2026-06-15T00:00:00Z",
+    "2026-07-15T00:00:00Z",
+    "2026-08-15T00:00:00Z",
+    "2026-09-15T00:00:00Z",
+    "2026-10-15T00:00:00Z",
+    "2026-11-15T00:00:00Z"
+  ],
+  "eval_exits": [
+    "2026-01-15T00:00:00Z",
+    "2026-02-15T00:00:00Z",
+    "2026-03-15T00:00:00Z",
+    "2026-04-15T00:00:00Z",
+    "2026-05-15T00:00:00Z",
+    "2026-06-15T00:00:00Z",
+    "2026-07-15T00:00:00Z",
+    "2026-08-15T00:00:00Z",
+    "2026-09-15T00:00:00Z",
+    "2026-10-15T00:00:00Z",
+    "2026-11-15T00:00:00Z",
+    "2026-12-15T00:00:00Z"
+  ],
+  "files": {
+    "commodities.json.gz": "8ceeffe652ca232fadc7a5e116182aafa2518178fbedeca162a1b958c460fed8",
+    "crypto.json.gz": "36f033454659eff9967b458aa043cdba3cf5e4d8c7580a38566394cf8f15e595",
+    "events.json.gz": "663145923c09e6af2f427da39cb30677d5fa35fa915fc20f6d12c789575c3be1",
+    "stocks.json.gz": "e423c907c58e893782a92f0ac26ba6ff404b2ba42cb2f36f526ad50edf92eb42"
+  },
+  "market_config": {
+    "commodities": {
+      "description": "Anonymized exchange-traded physical and futures-backed commodity funds with roll yield reflected in NAV.",
+      "dev_calls": 2,
+      "eval_rounds": 12,
+      "fee_model": "bps",
+      "full_score_pct": 1.875,
+      "market_weight_pct": 12.5,
+      "max_history_days": 252,
+      "pick_count": 3,
+      "round_trip_bps": 10.0,
+      "shortlist_max": 8
+    },
+    "crypto": {
+      "description": "Anonymized Binance spot crypto assets excluding stablecoins, wrapped duplicates, and tokenized stocks.",
+      "dev_calls": 2,
+      "eval_rounds": 12,
+      "fee_model": "bps",
+      "full_score_pct": 3.75,
+      "market_weight_pct": 25.0,
+      "max_history_days": 252,
+      "pick_count": 5,
+      "round_trip_bps": 20.0,
+      "shortlist_max": 20
+    },
+    "events": {
+      "description": "Anonymized binary event contracts with executable bid/ask quotes; buy YES at ask, settle early resolutions to cash, exit open contracts at bid.",
+      "dev_calls": 2,
+      "eval_rounds": 12,
+      "fee_model": "kalshi_taker",
+      "full_score_pct": 1.875,
+      "market_weight_pct": 12.5,
+      "max_history_days": 90,
+      "pick_count": 3,
+      "round_trip_bps": 0.0,
+      "shortlist_max": 10
+    },
+    "stocks": {
+      "description": "Anonymized liquid US equities (daily OHLCV rebased to 100, equal-weight 1-month hold).",
+      "dev_calls": 2,
+      "eval_rounds": 12,
+      "fee_model": "bps",
+      "full_score_pct": 7.5,
+      "market_weight_pct": 50.0,
+      "max_history_days": 252,
+      "pick_count": 10,
+      "round_trip_bps": 10.0,
+      "shortlist_max": 25
+    }
+  },
+  "protocol": "picking-v1"
+}

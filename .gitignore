@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+.pytest_cache/
+.env*
+*.egg-info/
+build/
+dist/
+.DS_Store
+runs/
+snapshots/
+private/
+*.parquet
+*.log
+*.pem
+*.key
+
+# Operator downloads and regenerated evidence
+quant-bench-ed1-data.tar.gz
+new-bundle/
+coverage-check.json
+regenerated/
