@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 from .protocol import VERSION
 from dataclasses import asdict
@@ -178,6 +179,11 @@ def _request_json(req, timeout):
                 body = response.read(8 * 1024**2 + 1)
         except urllib.error.HTTPError as exc:
             if exc.code in _RETRYABLE_HTTP_CODES and delay is not None:
+                time.sleep(delay)
+                continue
+            raise
+        except (ConnectionResetError, http.client.HTTPException, urllib.error.URLError) as exc:
+            if delay is not None:
                 time.sleep(delay)
                 continue
             raise

@@ -609,7 +609,7 @@ class EpisodeSandbox:
             )
             return {"ok": True, "obs_id": obs["obs_id"], "data": payload}
         except (OSError, RuntimeError) as exc:
-            if isinstance(exc, TimeoutError):
+            if isinstance(exc, (TimeoutError, NotImplementedError)):
                 self.tool_log.append(
                     {
                         "turn": turn,

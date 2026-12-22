@@ -40,7 +40,7 @@ class BudgetSpec:
     max_validation_trials_per_family: int = 8
     max_generated_tokens_per_call: int = 16_384
     max_generated_tokens_per_turn: int = 48_000
-    request_timeout_s: int = 240
+    request_timeout_s: int = 600
     turn_timeout_s: int = 600
 
     def __post_init__(self):
